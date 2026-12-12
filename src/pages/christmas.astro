@@ -1,0 +1,75 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import site from '../data/site-config';
+import poster from '../assets/images/christmas/tree.webp';
+import code from '../assets/images/christmas/tsuki.png';
+import '@fontsource/great-vibes/latin-400.css';
+import '../styles/christmas.css';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <BaseHead title="Tsuki 的圣诞树 · Merry Christmas" description="转一转 Tsuki 的圣诞树，点击树梢，从上方看看藏在松枝间的微信赞赏码。" />
+        <script is:inline src="/theme-toggle.js"></script>
+    </head>
+    <body>
+        <main>
+            <a class="home-link" href="/" aria-label="返回首页"
+                ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"></path></svg>{site.title}</a
+            >
+
+            <canvas id="snow" aria-hidden="true"></canvas>
+            <header>
+                <svg viewBox="0 0 52 45" aria-hidden="true"
+                    ><g id="sparkles"
+                        ><path d="M34 9Q35 24 46 25Q35 26 34 41Q33 26 22 25Q33 24 34 9M13 0Q14 9 20 10Q14 11 13 20Q12 11 6 10Q12 9 13 0"></path><circle
+                            cx="8"
+                            cy="31"
+                            r="2"></circle></g
+                    ></svg
+                >
+                <h1 lang="en">Merry Christmas</h1>
+                <svg viewBox="0 0 52 45" aria-hidden="true"><use href="#sparkles"></use></svg>
+            </header>
+            <div id="stage" class="plain">
+                <a class="poster" href="#disc" aria-label="查看 Tsuki 的赞赏码">
+                    <img src={poster.src} width={poster.width} height={poster.height} alt="金星和灯串装点的圣诞树，树下堆着礼物" />
+                </a>
+                <div id="shade"></div>
+                <div id="disc">
+                    <img
+                        id="code"
+                        src={code.src}
+                        width={code.width}
+                        height={code.height}
+                        draggable="false"
+                        alt="Tsuki 的微信赞赏码，中间是雾紫的星月猫耳头像"
+                    />
+                </div>
+            </div>
+            <footer aria-live="polite">
+                <div class="controls">
+                    <a href="#disc" class="static-open action static">查看 Tsuki 的赞赏码</a>
+                    <a href="#stage" class="static-back action static">回到树下</a>
+                    <button id="open" class="action" hidden
+                        ><svg viewBox="0 0 24 24" aria-hidden="true"
+                            ><path d="M8 3H5Q3 3 3 5V8M16 3H19Q21 3 21 5V8M3 16V19Q3 21 5 21H8M21 16V19Q21 21 19 21H16M3 12H21"></path></svg
+                        >查看 Tsuki 的赞赏码</button
+                    >
+                    <button id="back" class="action" hidden
+                        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5-6 6 6 6m-5-6h12q6 0 6 7"></path></svg>回到树下</button
+                    >
+                    <a id="save" href={code.src} class="action save" download="Tsuki-微信赞赏码.png"
+                        ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"></path></svg>保存赞赏码</a
+                    >
+                </div>
+                <p class="hint" id="hint">微信扫码或长按识别，给 Tsuki 赞赏</p>
+            </footer>
+            <button class="pause" hidden aria-label="暂停飘雪和旋转"><svg viewBox="0 0 18 18"><path d="M6 3v12m6-12v12"></path></svg></button>
+        </main>
+        <script>
+            import '../scripts/christmas/tree.js';
+        </script>
+    </body>
+</html>

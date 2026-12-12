@@ -49,6 +49,10 @@ const siteConfig: SiteConfig = {
         {
             text: '联系我',
             href: '/contact/'
+        },
+        {
+            text: '圣诞树',
+            href: '/christmas/'
         }
     ],
     socialLinks: [
