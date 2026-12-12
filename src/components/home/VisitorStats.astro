@@ -58,7 +58,7 @@
 <style>
     .home-index-section--compact {
         display: grid;
-        grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr);
+        grid-template-columns: clamp(10rem, 22vw, 16rem) minmax(0, 1fr);
         gap: clamp(2rem, 6vw, 5rem);
         margin-block: 6rem;
         padding-top: 2rem;
@@ -73,6 +73,11 @@
         font-weight: 500;
     }
 
+    .home-index-section__title h2:lang(en) {
+        font-family: var(--pixel);
+        font-size: 1.6rem;
+    }
+
     .visitor-stats__intro,
     .visitor-stats__status {
         margin: 0;
@@ -83,6 +88,7 @@
     .visitor-stats__list {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
         gap: 1rem;
         margin-block: 1.25rem;
     }
@@ -99,14 +105,26 @@
 
     .visitor-stats__list dd {
         margin: 0.35rem 0 0;
-        font-family: var(--font-serif);
-        font-size: 1.5rem;
+        font: clamp(1.875rem, 3.5vw, 2.75rem)/1 var(--pixel-tally);
     }
 
     @media (max-width: 767px) {
         .home-index-section--compact,
         .visitor-stats__list {
             grid-template-columns: 1fr;
+            gap: 0.5rem;
+        }
+
+        .visitor-stats__list div {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .visitor-stats__list dd {
+            margin: 0;
         }
     }
 </style>

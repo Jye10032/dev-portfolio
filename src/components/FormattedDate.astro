@@ -9,6 +9,4 @@ const day = date.getDate();
 const label = lang === 'en' ? new Intl.DateTimeFormat('en', { year: 'numeric', month: 'long', day: 'numeric' }).format(date) : `${year}年${month}月${day}日`;
 ---
 
-<time datetime={date.toISOString()}>
-    {label}
-</time>
+<time datetime={date.toISOString()}>{label}</time>

@@ -103,7 +103,7 @@ const alternates = translation
                     }
                 </div>
                 <h1 class="post-title">{displayTitle ?? title}</h1>
-                <div class="text-main/70 mt-4 text-sm">
+                <div class="post-dates text-main/70 mt-4 text-sm">
                     <FormattedDate date={publishDate} lang={lang} />
                     {
                         updatedDate && (
@@ -253,6 +253,30 @@ const alternates = translation
         font-family: var(--font-serif);
     }
 
+    .post-content:lang(en) {
+        font: 1rem/1.8 var(--font-copy);
+    }
+
+    .post-content:lang(en) :global(blockquote) {
+        font-family: inherit;
+    }
+
+    .post-title:lang(en),
+    .post-related__title:lang(en),
+    .post-content:lang(en) :global(:is(h1, h2, h3, h4, h5, h6)) {
+        font-family: var(--pixel);
+        font-weight: 500;
+        text-wrap: balance;
+    }
+
+    .post-title:lang(en) {
+        line-height: 1.14;
+    }
+
+    .post-dates:lang(en) span {
+        display: inline-block;
+    }
+
     .post-content :global(h2) {
         scroll-margin-top: 5rem;
     }
@@ -299,8 +323,8 @@ const alternates = translation
 
     .post-language-switch {
         margin-left: auto;
+        font-family: var(--pixel-nav);
         font-size: 0.75rem;
-        font-weight: 700;
     }
 
     .post-type {
@@ -394,6 +418,11 @@ const alternates = translation
         white-space: nowrap;
         color: var(--accent-muted);
         font-weight: 400;
+    }
+
+    .post-toc--compact:lang(en) summary span {
+        max-width: calc(100% - 8.5rem);
+        margin-left: 0.5rem;
     }
 
     .post-toc--compact[open] summary {

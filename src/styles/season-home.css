@@ -87,8 +87,7 @@
     height: auto;
 }
 .profile h1 {
-    font: 600 clamp(2rem, 3.3vw, 2.69rem)/1.13 var(--pixel);
-    letter-spacing: -0.035em;
+    font: 500 clamp(2rem, 3.3vw, 2.625rem)/1.13 var(--pixel);
 }
 .profile h1 strong {
     color: var(--season-dark);
@@ -104,6 +103,10 @@
     line-height: 1.95;
     font-size: 1.04rem;
     text-wrap: pretty;
+}
+.profile__copy:where(:lang(en)) {
+    font-size: 0.9375rem;
+    line-height: 1.7;
 }
 .profile__links {
     gap: 1rem;
@@ -266,6 +269,9 @@ body:has([data-viewing]) :is(.site-nav, .profile, .season-picker, .to-journal, [
     .profile {
         width: min(100%, 26rem);
     }
+    .profile h1 {
+        font-size: 2.375rem;
+    }
     .to-journal {
         display: none;
     }
@@ -296,6 +302,10 @@ body:has([data-viewing]) :is(.site-nav, .profile, .season-picker, .to-journal, [
         margin: 1rem 0 1.2rem;
         font-size: 0.96rem;
         line-height: 1.75;
+    }
+    .profile__copy:where(:lang(en)) {
+        font-size: 0.875rem;
+        line-height: 1.7;
     }
     .profile__links {
         gap: 0.72rem;
