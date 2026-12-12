@@ -1,0 +1,42 @@
+---
+import spring from '../../assets/images/seasons/spring.webp';
+import summer from '../../assets/images/seasons/summer.webp';
+import autumn from '../../assets/images/seasons/autumn.webp';
+import winter from '../../assets/images/seasons/winter.webp';
+import springPhone from '../../assets/images/seasons/spring-phone.webp';
+import summerPhone from '../../assets/images/seasons/summer-phone.webp';
+import autumnPhone from '../../assets/images/seasons/autumn-phone.webp';
+import winterPhone from '../../assets/images/seasons/winter-phone.webp';
+import '../../styles/landscape.css';
+
+const images = { spring, summer, autumn, winter, springPhone, summerPhone, autumnPhone, winterPhone };
+---
+
+<div
+    class="landscape"
+    aria-hidden="true"
+    transition:persist="landscape"
+    data-season="summer"
+    style={Object.entries(images)
+        .map(([name, image]) => `--art-${name}:url("${image.src}")`)
+        .join(';')}
+>
+    <script is:inline>
+        // Read the chosen scene before painting, without requesting all four images.
+        (() => {
+            const backdrop = document.currentScript.parentElement;
+            try {
+                const saved = localStorage.getItem('misaka-season');
+                if (['spring', 'summer', 'autumn', 'winter'].includes(saved)) backdrop.dataset.season = saved;
+                if (localStorage.getItem('misaka-still') === '1') backdrop.dataset.still = '';
+            } catch {}
+        })();
+    </script>
+    <div class="weather">
+        {
+            Array.from({ length: 48 }, (_, i) => (
+                <i style={`--x:${(i * 37) % 101}%;--delay:-${((i * 5.13) % 15).toFixed(2)}s;--speed:${9 + ((i * 7) % 10)}s;--size:${3 + ((i * 3) % 5)}px`} />
+            ))
+        }
+    </div>
+</div>

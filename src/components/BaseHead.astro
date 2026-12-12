@@ -1,5 +1,4 @@
 ---
-import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import siteConfig from '../data/site-config';
 import type { ImageInput } from '../types';
@@ -51,8 +50,6 @@ const shareImage = await resolveShareImage(pageImage ?? siteConfig.image);
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>{documentTitle}</title>
 <meta name="generator" content={Astro.generator} />
-
-<link rel="preload" as="font" type="font/woff2" href={interWoff2} crossorigin="anonymous" />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="sitemap" href="/sitemap-index.xml" />

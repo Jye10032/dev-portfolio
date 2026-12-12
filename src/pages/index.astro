@@ -1,79 +1,148 @@
 ---
 import { getCollection } from 'astro:content';
-import Button from '../components/Button.astro';
-import HomeStory from '../components/home/HomeStory.astro';
-import PostPreview from '../components/PostPreview.astro';
+import SeasonHome from '../components/home/SeasonHome.astro';
 import VisitorStats from '../components/home/VisitorStats.astro';
-import { HOME_FOCUS_AREAS, HOME_RECOMMENDATION_IDS } from '../data/home-story';
+import PixelIcon from '../components/scenery/PixelIcon.astro';
+import { HOME_RECOMMENDATION_IDS } from '../data/home-story';
 import siteConfig from '../data/site-config';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import '../styles/home-story.css';
-import { getAllTags, getHomepageFocusAreas, getHomepageRecommendations, getLatestPosts, getPostsByTag } from '../utils/data-utils';
-import { slugify } from '../utils/common-utils';
+import { getAllTags, getHomepageRecommendations, getLatestPosts, getPostHref, sortProjectsByOrder } from '../utils/data-utils';
 
 const posts = await getCollection('blog', ({ data }) => !data.draft && data.lang === 'zh-CN');
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(sortProjectsByOrder).slice(0, 3);
 const recommendations = getHomepageRecommendations(posts, 3, HOME_RECOMMENDATION_IDS);
-const latestPosts = getLatestPosts(
-    posts.filter((post) => !recommendations.some(({ id }) => id === post.id)),
+const latest = getLatestPosts(
+    posts.filter((post) => !recommendations.some((item) => item.id === post.id)),
     4
 );
 const tags = getAllTags(posts).slice(0, 6);
-const focusAreas = getHomepageFocusAreas(posts, HOME_FOCUS_AREAS);
-const publishYears = posts.map(({ data }) => new Date(data.publishDate).getUTCFullYear());
-const firstYear = publishYears.length > 0 ? Math.min(...publishYears) : new Date().getUTCFullYear();
-const latestYear = publishYears.length > 0 ? Math.max(...publishYears) : firstYear;
-const proofItems = [
-    { value: `${firstYear}—${latestYear}`, label: '持续记录' },
-    { value: String(posts.length), label: '公开写作' },
-    { value: String(focusAreas.length), label: '持续专题' },
-    { value: String(getPostsByTag(posts, slugify('题解')).length), label: '题解札记' }
-];
 ---
 
 <BaseLayout description={siteConfig.description} wide>
-    <HomeStory recommendations={recommendations} homeNow={siteConfig.homeNow} focusAreas={focusAreas} proofItems={proofItems} avatar={siteConfig.avatar} />
-
-    <VisitorStats />
-
-    <!-- 最新动态 -->
-    {
-        latestPosts.length > 0 && (
-            <section class="mb-16 sm:mb-24">
-                <div class="mb-8 flex items-baseline justify-between sm:mb-12">
-                    <h2 class="font-serif text-xl italic sm:text-2xl">最新</h2>
-                    <Button href="/blog/" class="text-sm">
-                        查看全部
-                    </Button>
-                </div>
-                <div class="space-y-8 sm:space-y-10">
-                    {latestPosts.map((post) => (
-                        <PostPreview post={post} headingLevel="h3" />
-                    ))}
-                </div>
-            </section>
-        )
-    }
-
-    <!-- 主题入口 -->
-    {
-        tags.length > 0 && (
-            <section class="mb-16 sm:mb-24">
-                <h2 class="mb-8 font-serif text-xl italic sm:mb-12 sm:text-2xl">主题</h2>
-                <div class="flex flex-wrap gap-3">
-                    {tags.map((tag) => (
-                        <a
-                            href={`/tags/${tag.id}/`}
-                            class="border-main/20 hover:bg-main hover:text-bg-main rounded-full border px-4 py-2 text-sm transition-colors"
-                        >
-                            #{tag.name}
+    <SeasonHome />
+    <section id="journal" class="journal pixel-frame" aria-label="工程手记">
+        <div class="journal__columns">
+            <section>
+                <h2><PixelIcon name="book" size={25} />最新写作<a href="/blog/">全部文章 →</a></h2>
+                {
+                    latest.map((post) => (
+                        <a class="entry" href={getPostHref(post)}>
+                            <time datetime={post.data.publishDate.toISOString()}>{post.data.publishDate.toISOString().slice(0, 10).replaceAll('-', '.')}</time>
+                            <h3>{post.data.title}</h3>
+                            {post.data.excerpt && <p>{post.data.excerpt}</p>}
                         </a>
-                    ))}
-                </div>
+                    ))
+                }
             </section>
-        )
-    }
+            <div>
+                <section>
+                    <h2><PixelIcon name="folder" size={25} />项目<a href="/projects/">全部项目 →</a></h2>
+                    {
+                        projects.map((project) => (
+                            <a class="entry entry--small" href={`/projects/${project.id}/`}>
+                                {project.data.title}
+                                <PixelIcon name="arrow" size={14} />
+                            </a>
+                        ))
+                    }
+                </section>
+                <section>
+                    <h2><PixelIcon name="heart" size={20} />推荐阅读</h2>
+                    {
+                        recommendations.map((post) => (
+                            <a class="entry entry--small" href={getPostHref(post)}>
+                                {post.data.title}
+                            </a>
+                        ))
+                    }
+                </section>
+                <nav class="journal__tags" aria-label="热门主题">
+                    {tags.map((tag) => <a href={`/tags/${tag.id}/`}>#{tag.name}</a>)}
+                </nav>
+            </div>
+        </div>
+        <div class="journal__end">
+            <a class="pixel-link" href="/story/"><PixelIcon name="terminal" size={19} />终端导览</a>
+            <a href="/about/">关于我 →</a>
+        </div>
+        <VisitorStats />
+    </section>
 </BaseLayout>
-
-<script>
-    import '../scripts/home-story';
-</script>
+<style>
+    .journal {
+        padding: clamp(1.25rem, 4vw, 3rem);
+        scroll-margin-top: 2rem;
+    }
+    .journal__columns {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: clamp(2rem, 6vw, 5rem);
+    }
+    .journal h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font: 1.6rem/1.4 var(--pixel);
+        margin-bottom: 0.6rem;
+    }
+    h2 a {
+        margin-left: auto;
+        font: 0.88rem var(--font-sans);
+        color: var(--season-dark);
+    }
+    .entry {
+        display: block;
+        padding: 1.1rem 0;
+        border-bottom: 1px dashed var(--paper-line);
+    }
+    .entry:hover {
+        text-decoration: none;
+        color: var(--season-dark);
+    }
+    .entry h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin: 0.25rem 0;
+    }
+    .entry p {
+        font-size: 0.94rem;
+        line-height: 1.75;
+        color: var(--accent-muted);
+    }
+    .entry time {
+        font: 1rem var(--pixel);
+        color: var(--accent-muted);
+    }
+    .entry--small {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.95rem 0;
+    }
+    section + section,
+    .journal__tags {
+        margin-top: 2.25rem;
+    }
+    .journal__tags,
+    .journal__end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        color: var(--season-dark);
+        font-size: 0.94rem;
+    }
+    .journal__end {
+        margin-top: 2.5rem;
+        justify-content: space-between;
+    }
+    .journal :global(.home-index-section--compact) {
+        margin: 2rem 0 0;
+    }
+    @media (max-width: 48rem) {
+        .journal__columns {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+</style>

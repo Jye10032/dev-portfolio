@@ -121,3 +121,15 @@ export const HOME_RECOMMENDATION_IDS = [
     'videogaga-3-theme-hydration-consistency',
     'lianjia-crawler-performance-experiment-review'
 ] as const;
+
+export const seasons = [
+    { key: 'spring', label: '春', scene: '落樱小街' },
+    { key: 'summer', label: '夏', scene: '海岛和室' },
+    { key: 'autumn', label: '秋', scene: '枫林神社' },
+    { key: 'winter', label: '冬', scene: '雪夜车站' }
+] as const;
+
+export const welcome = {
+    role: '前端工程师',
+    intro: '我做 AI 面试和创作工具，也在这里分享开发过程中的技术选择和踩过的坑。'
+};

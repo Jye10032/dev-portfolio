@@ -1,18 +1,16 @@
-import avatar from '../assets/images/avatar-quiet-anime-v2.png';
+import avatar from '../assets/images/avatar-misaka-pixel.webp';
 import type { SiteConfig } from '../types';
 
 const siteConfig: SiteConfig = {
     website: 'https://misaka.design',
     avatar: {
         src: avatar,
-        alt: 'misaka.design 二次元头像'
+        alt: 'misaka 像素头像，栗色头发，黑色护目镜推到额头上'
     },
     title: 'misaka',
     subtitle: '前端工程、AI 与持续实践',
     description: '一个前端工程师关于 AI 工作流、复杂状态与工程复盘的持续记录。',
-    // Content destinations only. `/` is reached through the nav identity, and
-    // the index-style and contact entries live in the footer, so the top row
-    // stays on one line at every width.
+    // Nav adds the home link. Index and contact links live in the footer.
     headerNavLinks: [
         {
             text: '写作',

@@ -26,18 +26,6 @@ body:has(.home-story) {
     --accent-muted: var(--home-vermilion-deep);
 }
 
-body:has(.home-story) > div > nav {
-    padding-top: 2rem;
-    padding-bottom: 5.5rem;
-    border-bottom: 0;
-}
-
-body:has(.home-story) > div > nav a {
-    font-family: var(--font-serif);
-    font-size: 1rem;
-    font-weight: 400;
-}
-
 body:has(.home-story) > div > header {
     padding-top: 0;
     padding-bottom: 0;
@@ -631,10 +619,6 @@ body:has(.home-story) > div > header p:first-child {
 }
 
 @media (max-width: 1023px) {
-    body:has(.home-story) > div > nav {
-        padding-bottom: 0;
-    }
-
     .home-story {
         display: block;
         width: 100%;

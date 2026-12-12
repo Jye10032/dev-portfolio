@@ -69,6 +69,7 @@ html.dark {
     --text-color-accent-muted: var(--accent-muted);
     --background-color-main: var(--bg-main);
     --background-color-muted: var(--bg-muted);
+    --background-color-accent: var(--accent);
     --border-color-main: var(--border-main);
 }
 

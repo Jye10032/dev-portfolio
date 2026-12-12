@@ -1,33 +1,28 @@
 ---
-// Renders the control only. Theme switching lives in `public/theme-toggle.js`
-// so it can run before first paint without flashing the wrong palette.
+import PixelIcon from './scenery/PixelIcon.astro';
 ---
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="切换配色模式">
-    <span class="theme-toggle__dot" aria-hidden="true"></span>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="切换配色模式" title="切换配色模式">
+    <span class="moon"><PixelIcon name="moon" size={22} /></span>
+    <span class="sun"><PixelIcon name="summer" size={26} /></span>
 </button>
 
 <style>
     .theme-toggle {
-        display: inline-flex;
-        height: 2rem;
-        width: 2rem;
-        margin-right: -0.5rem;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius-control);
+        display: grid;
+        place-items: center;
+        width: 2.6rem;
+        height: 2.6rem;
         cursor: pointer;
     }
-
-    .theme-toggle__dot {
-        height: 1rem;
-        width: 1rem;
-        border-radius: 9999px;
-        background-color: var(--text-main);
+    .theme-toggle:hover {
+        color: var(--sunlight);
     }
-
-    .theme-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
+    .sun,
+    :global(.dark) .moon {
+        display: none;
+    }
+    :global(.dark) .sun {
+        display: block;
     }
 </style>

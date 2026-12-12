@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import BaseHead, { type Props as HeadProps } from '../components/BaseHead.astro';
+import Landscape from '../components/scenery/Landscape.astro';
 import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 import siteConfig from '../data/site-config';
@@ -26,20 +27,16 @@ const { wide = false, lang = 'zh-CN', ...head } = Astro.props;
         <ClientRouter />
         {
             siteConfig.umami?.websiteId && (
-                <script
-                    is:inline
-                    defer
-                    src={siteConfig.umami.scriptUrl ?? 'https://cloud.umami.is/script.js'}
-                    data-website-id={siteConfig.umami.websiteId}
-                />
+                <script is:inline defer src={siteConfig.umami.scriptUrl ?? 'https://cloud.umami.is/script.js'} data-website-id={siteConfig.umami.websiteId} />
             )
         }
         <slot name="head" />
     </head>
     <body class="bg-main text-main">
+        <Landscape />
         <div class:list={['page-shell flex min-h-screen flex-col px-4 md:px-8', wide && 'page-shell--wide']}>
             <Nav />
-            <main class:list={['mx-auto w-full grow pt-8 sm:pt-10', wide ? 'max-w-6xl' : 'max-w-3xl']}>
+            <main class:list={['mx-auto w-full grow', wide ? 'max-w-6xl' : 'max-w-3xl']}>
                 <slot />
             </main>
             <Footer />

@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import HomeStory from '../components/home/HomeStory.astro';
+import { HOME_FOCUS_AREAS, HOME_RECOMMENDATION_IDS } from '../data/home-story';
+import siteConfig from '../data/site-config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/home-story.css';
+import { getHomepageFocusAreas, getHomepageRecommendations, getPostsByTag } from '../utils/data-utils';
+import { slugify } from '../utils/common-utils';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft && data.lang === 'zh-CN');
+const recommendations = getHomepageRecommendations(posts, 3, HOME_RECOMMENDATION_IDS);
+const focusAreas = getHomepageFocusAreas(posts, HOME_FOCUS_AREAS);
+const publishYears = posts.map(({ data }) => new Date(data.publishDate).getUTCFullYear());
+const firstYear = publishYears.length > 0 ? Math.min(...publishYears) : new Date().getUTCFullYear();
+const latestYear = publishYears.length > 0 ? Math.max(...publishYears) : firstYear;
+const proofItems = [
+    { value: `${firstYear}—${latestYear}`, label: '持续记录' },
+    { value: String(posts.length), label: '公开写作' },
+    { value: String(focusAreas.length), label: '持续专题' },
+    { value: String(getPostsByTag(posts, slugify('题解')).length), label: '题解札记' }
+];
+---
+
+<BaseLayout title="终端导览" description={siteConfig.description} wide>
+    <h1 class="sr-only">终端导览</h1>
+    <HomeStory recommendations={recommendations} homeNow={siteConfig.homeNow} focusAreas={focusAreas} proofItems={proofItems} avatar={siteConfig.avatar} />
+</BaseLayout>
+
+<script>
+    import '../scripts/home-story';
+</script>

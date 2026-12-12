@@ -1,0 +1,66 @@
+---
+/** Each row is one line of the sprite. Combine equal pixels into horizontal runs. */
+// prettier-ignore
+const sprites = {
+    spring: [
+        '.....p.p.....','....plllp....','....plllp....','.pp.plllp.pp.','plllpltpllllp','plllttyttlllp','.ppltyoytlpp.','...pltytlp...','..plllplllp..','..pllp.pllp..','...pp...pp...'
+    ],
+    summer: [
+        '......o......','..o...o...o..','...o.....o...','.....ooo.....','....oyyyo....','...oyyyyyo...','oo.oyyyyyo.oo','...oyyyyyo...','....oyyyo....','.....ooo.....','...o.....o...','..o...o...o..','......o......'
+    ],
+    autumn: [
+        '......r......','.....rorr....','..r..roor.r..','..rr.roorr...','r.roooooor..r','.rrooooorrrr.','.rrooyoooor..','..rroyoorr...','..rrryrrrrr..','....r.r......','.....r.......','....r........'
+    ],
+    winter: [
+        '......b......','....b.b.b....','.....bbb.....','.b....b....b.','.bb...b...bb.','...bbcbcbb...','bbbbbcbcbbbbb','...bbcbcbb...','.bb...b...bb.','.b....b....b.','.....bbb.....','....b.b.b....','......b......'
+    ],
+    moon: ['....iii....','..iii......','.iiii......','.iiii....i.','iiiii...iii','iiiii....i.','iiiiii.....','.iiiiiii..i','.iiiiiiiii.','..iiiiiii..','....iii....'],
+    book: ['.iiii..iiii.', 'iwwwwiiwwwwi','iwwwwiiwwwwi','iwsswiiwsswi','iwwwwiiwwwwi','iwsswiiwsswi','iwwwwiiwwwwi','iwwwwiiwwwwi','iiiiiiiiiiii','.....ii.....'],
+    folder: ['.nnnn........','nyyyynn......','nooooynnnnnn.','noooooooooon.','nnnnnnnnnnnnn','nyyyyyyyyyyyn','nyyyyyyyyyyyn','nyyyyyyyyyyyn','nyyyyyyyyyyyn','nooooooooooon','nnnnnnnnnnnnn'],
+    heart: ['.rrr.rrr.','rllrrpppr','rlppppppr','rpppppppr','.rpppppr.','..rpppr..','...rpr...','....r....'],
+    terminal: ['iiiiiiiiiiii','i..........i','i.i........i','i..i.......i','i...i......i','i..i.......i','i.i...iii..i','i..........i','iiiiiiiiiiii'],
+    arrow: ['...ii...','....ii..','.....ii.','iiiiiiii','iiiiiiii','.....ii.','....ii..','...ii...'],
+    chevron: ['ii......ii','.ii....ii.','..ii..ii..','...iiii...','....ii....'],
+    pause: ['iii..iii','iii..iii','iii..iii','iii..iii','iii..iii','iii..iii','iii..iii','iii..iii'],
+    play: ['ii......','iiii....','iiiiii..','iiiiiiii','iiiiiiii','iiiiii..','iiii....','ii......'],
+    expand: ['iiii..iiii','i........i','i........i','i........i','..........','..........','i........i','i........i','i........i','iiii..iiii'],
+    restore: ['...i..i...','...i..i...','...i..i...','iiii..iiii','..........','..........','iiii..iiii','...i..i...','...i..i...','...i..i...'],
+    minus: ['..........','..........','..........','..........','iiiiiiiiii','iiiiiiiiii','..........','..........','..........','..........']
+};
+type Props = { name: keyof typeof sprites; size?: number };
+const { name, size = 22 } = Astro.props;
+const rows = sprites[name];
+const paths = new Map<string, string>();
+rows.forEach((row, y) => {
+    for (const match of row.matchAll(/([a-z])\1*/g)) {
+        const key = match[1];
+        paths.set(key, (paths.get(key) ?? '') + `M${match.index} ${y}h${match[0].length}v1H${match.index}Z`);
+    }
+});
+---
+
+<svg viewBox={`0 0 ${rows[0].length} ${rows.length}`} width={size} height={size} aria-hidden="true" shape-rendering="crispEdges" class="pixel-icon">
+    {Array.from(paths, ([key, d]) => <path fill={key === 'i' ? 'currentColor' : `var(--sprite-${key})`} d={d} />)}
+</svg>
+
+<style>
+    /* Fixed illustration inks, independent of the surrounding UI theme. */
+    .pixel-icon {
+        --sprite-n: #20243b;
+        --sprite-w: #fffdf1;
+        --sprite-s: #b6d5e5;
+        --sprite-p: #fa839c;
+        --sprite-t: #e95080;
+        --sprite-l: #ffcee0;
+        --sprite-r: #cb3a32;
+        --sprite-o: #ff942a;
+        --sprite-y: #ffdc57;
+        --sprite-b: #3988ce;
+        --sprite-c: #81d8fa;
+    }
+    .pixel-icon {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+    }
+</style>

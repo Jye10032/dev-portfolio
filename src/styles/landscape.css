@@ -1,0 +1,294 @@
+@font-face {
+    font-family: Pixelify;
+    src: url('../assets/fonts/pixelify-sans.woff2') format('woff2');
+    font-weight: 400 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Fusion Pixel';
+    src: url('../assets/fonts/fusion-pixel-ui.woff2') format('woff2');
+    font-display: swap;
+}
+:root {
+    --pixel: Pixelify, 'Fusion Pixel', var(--font-sans);
+    --panel: #fffdf3;
+    --outline: #202943;
+    --label: #202943;
+    --paper-line: #bbbcb5;
+    --surface-shadow: #151c38bd;
+    --sky-ink: #fffdf1;
+    --nav-shade: #101b3c;
+    --season-accent: #286d9c;
+    --season-soft: #c4e6fa;
+    --season-dark: #165788;
+    --panel-shine: #fffef9;
+    --veil: #1025510a;
+}
+html.dark {
+    --panel: #182337;
+    --label: #f8f1da;
+    --outline: #0b1224;
+    --paper-line: #485972;
+    --surface-shadow: #080b1fc9;
+    --panel-shine: #4f6072;
+    --season-soft: #254771;
+    --season-dark: #a1d7f9;
+    --veil: #0a163967;
+}
+body:has(.landscape[data-season='spring']) {
+    --season-accent: #b33b65;
+    --season-soft: #ffd7df;
+    --season-dark: #a52c5b;
+}
+body:has(.landscape[data-season='autumn']) {
+    --season-accent: #b84622;
+    --season-soft: #ffdbac;
+    --season-dark: #833324;
+}
+body:has(.landscape[data-season='winter']) {
+    --season-accent: #53549b;
+    --season-soft: #d9d8ff;
+    --season-dark: #434487;
+}
+.dark body:has(.landscape[data-season='spring']) {
+    --season-soft: #6c344d;
+    --season-dark: #ffbdd7;
+}
+.dark body:has(.landscape[data-season='autumn']) {
+    --season-soft: #653c2b;
+    --season-dark: #ffcd95;
+}
+.dark body:has(.landscape[data-season='winter']) {
+    --season-soft: #393b61;
+    --season-dark: #d6d5ff;
+}
+body {
+    isolation: isolate;
+}
+.landscape {
+    --snow: #fffcf2;
+    --petal: #ffabc6;
+    --petal-light: #ffe8ed;
+    --maple: #f4571f;
+    --maple-light: #ffb525;
+}
+.landscape {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--nav-shade);
+    background-position: 68% center;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
+.landscape[data-season='summer'] {
+    background-image: var(--summer);
+    background-position: 64% center;
+}
+.landscape[data-season='spring'] {
+    background-image: var(--spring);
+}
+.landscape[data-season='autumn'] {
+    background-image: var(--autumn);
+    background-position: 74% center;
+}
+.landscape[data-season='winter'] {
+    background-image: var(--winter);
+    background-position: 88% center;
+}
+.landscape::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--veil);
+}
+.weather i {
+    position: absolute;
+    top: -4vh;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    background: var(--snow);
+    animation: snowfall var(--speed) linear var(--delay) infinite;
+}
+.weather i:nth-child(even) {
+    opacity: 0.72;
+}
+.landscape:not([data-season='winter']) i:nth-child(n + 25) {
+    display: none;
+}
+.landscape[data-season='spring'] i,
+.landscape[data-season='autumn'] i {
+    animation-name: flutter;
+    width: calc(2.4 * var(--size));
+    height: calc(2.4 * var(--size));
+    background: var(--petal);
+    box-shadow: inset -3px 3px var(--petal-light);
+    clip-path: polygon(0 18%, 27% 18%, 27% 0, 60% 0, 60% 19%, 82% 19%, 82% 50%, 100% 50%, 100% 88%, 50% 88%, 50% 72%, 22% 72%, 22% 56%, 0 56%);
+}
+.landscape[data-season='autumn'] i {
+    width: calc(3.5 * var(--size));
+    height: calc(3.5 * var(--size));
+    background: var(--maple);
+    box-shadow: inset 0 8px var(--maple-light);
+    clip-path: polygon(
+        50% 0,
+        63% 36%,
+        84% 14%,
+        78% 52%,
+        100% 43%,
+        72% 69%,
+        85% 80%,
+        54% 75%,
+        54% 100%,
+        46% 100%,
+        46% 75%,
+        14% 80%,
+        25% 66%,
+        0 43%,
+        25% 52%,
+        16% 14%,
+        38% 36%
+    );
+}
+.landscape[data-season='summer'] i {
+    left: calc(24% + var(--x) * 0.51);
+    top: 52%;
+    width: calc(2.2 * var(--size));
+    height: calc(2.2 * var(--size));
+    clip-path: polygon(37% 0, 63% 0, 63% 37%, 100% 37%, 100% 63%, 63% 63%, 63% 100%, 37% 100%, 37% 63%, 0 63%, 0 37%, 37% 37%);
+    animation: glint calc(var(--speed) * 0.28) steps(6) var(--delay) infinite;
+}
+.landscape[data-season='summer'] i:nth-child(3n) {
+    top: 58%;
+}
+.landscape[data-season='summer'] i:nth-child(4n) {
+    top: 49%;
+}
+.landscape[data-season='summer'] i:nth-child(5n) {
+    top: 61%;
+}
+@keyframes glint {
+    0%,
+    35%,
+    85%,
+    100% {
+        opacity: 0;
+        transform: scale(0.35);
+    }
+    56% {
+        opacity: 0.94;
+        transform: scale(1);
+    }
+}
+@keyframes snowfall {
+    to {
+        transform: translate(-6vw, 110vh);
+    }
+}
+@keyframes flutter {
+    0% {
+        transform: translate(6vw, 0) rotate(0);
+    }
+    25% {
+        transform: translate(0, 27vh) rotate(140deg) scaleX(0.55);
+    }
+    50% {
+        transform: translate(2vw, 54vh) rotate(245deg);
+    }
+    75% {
+        transform: translate(-4vw, 81vh) rotate(350deg) scaleX(0.45);
+    }
+    100% {
+        transform: translate(-2vw, 108vh) rotate(490deg);
+    }
+}
+.landscape[data-still] .weather i {
+    animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+    .landscape .weather {
+        display: none;
+    }
+}
+@media (max-width: 40rem) {
+    .landscape[data-season='summer'] {
+        background-position: 81% center;
+    }
+    .landscape[data-season='spring'] {
+        background-position: 71% center;
+    }
+    .landscape[data-season='winter'] {
+        background-position: 94% center;
+    }
+}
+
+/* The reading sheet leaves the edges of the scene visible on every route. */
+.page-shell:not(:has(.season-home)) > main,
+.page-shell > footer {
+    background: color-mix(in srgb, var(--bg-main) 97%, transparent);
+    border: 2px solid var(--outline);
+    box-shadow: 4px 5px var(--surface-shadow);
+    padding: clamp(1rem, 4vw, 3rem);
+    margin-block: 2rem 0;
+}
+.page-shell > footer {
+    margin-bottom: 2rem;
+    padding-block: 1.6rem;
+}
+.page-shell:not(.page-shell--wide):not(.page-shell--demo-expanded) > main,
+.page-shell:not(.page-shell--wide) > footer {
+    max-width: 54rem;
+}
+.page-shell .site-footer__base {
+    padding-top: 1rem;
+}
+@media (max-width: 40rem) {
+    .page-shell:not(:has(.season-home)) > main {
+        margin-inline: -1rem;
+        width: calc(100% + 2rem);
+        border-inline: 0;
+        margin-top: 1rem;
+        box-shadow: none;
+    }
+}
+
+:root {
+    --nav-height: 4.5rem;
+    --gutter: 2rem;
+    --sunlight: #ffdf87;
+}
+@media (max-width: 56rem) {
+    :root {
+        --nav-height: 6.25rem;
+    }
+}
+@media (max-width: 47.999rem) {
+    :root {
+        --gutter: 1rem;
+    }
+}
+
+.landscape {
+    --summer: var(--art-summer);
+    --spring: var(--art-spring);
+    --autumn: var(--art-autumn);
+    --winter: var(--art-winter);
+}
+@media (max-aspect-ratio: 4/5) {
+    .landscape {
+        --summer: var(--art-summerPhone);
+        --spring: var(--art-springPhone);
+        --autumn: var(--art-autumnPhone);
+        --winter: var(--art-winterPhone);
+    }
+    .landscape[data-season] {
+        background-position: center 25%;
+    }
+    .landscape[data-season='summer'] .weather {
+        position: absolute;
+        inset: 0 0 28%;
+    }
+}
