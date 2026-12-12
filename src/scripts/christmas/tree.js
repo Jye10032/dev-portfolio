@@ -240,6 +240,7 @@ inlay(0, 0, 190);
 inlay(149.5, 149.5, 96);
 mergeChildren(finders);
 // Procedural fir. Each needle spray folds into one measured radial dash.
+const clock = { value: 0 };
 const P = [],
     Q = [],
     C = [],
@@ -261,7 +262,7 @@ const targets = marks.map(([x, z, len]) => {
         y: 58 + 2 * (236 - r) + range(-22, 24)
     };
 });
-const greens = [0x105233, 0x197048, 0x115338, 0x0a412b, 0x29693a, 0x287348, 0x144b2b, 0x106040, 0x226433, 0x0b452d, 0x328350].map(color);
+const greens = [0x124627, 0x246c34, 0x0b522e, 0x063b25, 0x27642a, 0x277836, 0x0d452b, 0x135c30, 0x55812d, 0x064128, 0x3a8028].map(color);
 function nearest(pt) {
     let d = 1e9,
         b;
@@ -289,7 +290,7 @@ function tuft(base, tip, width, lum, n) {
     for (let i = 0; i < n; i++) {
         const a = i * 2.399 + rand() * 0.5,
             f = i / n,
-            sz = (1 - f * 0.64) * range(0.72, 1.23);
+            sz = (1 - f * 0.8) * range(0.72, 1.23);
         let p = base.clone().lerp(tip, f),
             e = p
                 .clone()
@@ -299,7 +300,7 @@ function tuft(base, tip, width, lum, n) {
         let side = B.clone()
             .multiplyScalar(-sin(a))
             .addScaledVector(D, cos(a))
-            .multiplyScalar(width * range(0.068, 0.175));
+            .multiplyScalar(width * range(0.095, 0.21));
         const to = V(cx + (m.u * cos(a) - m.v * sin(a)) * 4.62, y + rand() * 1.5, cz + (m.v * cos(a) + m.u * sin(a)) * 4.62);
         const shade = c.clone().multiplyScalar(range(0.55, 1.32) * (0.7 + 0.35 * f));
         vert(p.clone().sub(side), b, shade);
@@ -308,25 +309,26 @@ function tuft(base, tip, width, lum, n) {
     }
 }
 // Overlapping, irregular tiers with drooping tips and lighter further growth.
-for (let layer = 0; layer < 15; layer++) {
+const anchors = [];
+for (let layer = 0; layer < 12; layer++) {
     const a0 = rand() * TAU,
-        h = 103 + layer * 31.5,
-        f = (h - 100) / 465,
-        R = 219 * (1 - f) ** 0.89;
-    let count = ~~(6 + R * 0.13);
+        h = 149 + layer * 36,
+        f = (h - 149) / 420,
+        R = 221 * (1 - f) ** 0.94;
+    const count = Math.floor(5 + R * 0.105);
     for (let k = 0; k < count; k++) {
         let a = a0 + ((k + range(-0.3, 0.3)) * TAU) / count,
-            r = R * range(0.86, 1.06),
+            r = R * range(0.81, 1.08),
             sy = h + range(-10, 10),
-            fall = range(32, 62) * (1 - 0.94 * f) - 11 * f;
+            fall = range(15, 36) * (1 - f) - 12 * f;
         const drift = range(-0.13, 0.13),
             b = (t, w = 0, dy = 0) =>
                 V(sin(a + drift * t) * r * t + cos(a) * w, sy + dy - fall * t * t + sin(t * 3.2) * 9, cos(a + drift * t) * r * t - sin(a) * w);
-        const n = ~~(3 + r / 22);
+        const n = Math.floor(3 + r / 24);
         for (let j = 0; j < n; j++) {
             let t = 0.1 + 0.83 * (j / n),
                 size = (0.86 + 0.14 * (1 - f)) * range(0.85, 1.1);
-            let blush = 0.32 + 0.52 * t + 0.23 * f;
+            const blush = 0.18 + 0.62 * t * t + 0.14 * f;
             const elem = b(t, 0, range(-5, 5));
             for (let side of [-1, 1]) {
                 let end = b(min(1, t + range(18, 35) / r), side * size * range(12, 28) * (1 - 0.7 * f), range(-6, 17) + f * 10);
@@ -334,7 +336,22 @@ for (let layer = 0; layer < 15; layer++) {
             }
             tuft(b(t), b(min(1, t + 30 / r), range(-5, 5), range(-5, 13) + f * 10), 13 * size, blush, 17);
         }
-        tuft(b(max(0, 1 - 38 / r)), b(1, range(-5, 5), range(-10, 10) + f * 12), range(10, 14), 1, 25);
+        // Young growth droops under its own weight. Make a fan with a longer centre tip.
+        const drop = range(38, 67) * (1 - 0.65 * f);
+        for (let side = -2; side <= 2; side++) {
+            const t = 1 - abs(side) * 0.085;
+            const w = (1 - 0.6 * f) * side * 10;
+            const end = b(t, w, -drop * (1 - abs(side) * 0.17));
+            const elbow = b(t, w, -drop * 0.24);
+            const brightness = range(0.66, 1.22);
+            tuft(b(t * 0.74, w * 0.4, 6), elbow, 13, brightness, 23);
+            tuft(elbow, end, range(9, 13), brightness, 29);
+            if (side === 0 && layer < 11 && (k + layer) % 3 !== 1) {
+                const anchor = elbow.clone().lerp(end, 0.44);
+                anchor.y = max(106, anchor.y);
+                anchors.push(anchor);
+            }
+        }
     }
 }
 for (let i = 0; i < 28; i++) tuft(V(0, 500 + i, 0), V(14 * sin(i * 2.4), 551 + rand() * 9, 14 * cos(i * 2.4)), 9, 0.9, 30);
@@ -349,10 +366,26 @@ function foliage() {
         arr.length = 0;
     }
     const m = new T.ShaderMaterial({
-        uniforms: { fold: bend },
+        uniforms: { fold: bend, seconds: clock },
         side: T.DoubleSide,
-        vertexShader: `attribute vec3 dest,tint;uniform float fold;varying vec3 col;
- void main(){vec3 q=mix(position,dest,fold);vec4 p=modelViewMatrix*vec4(q,1.);float fac=0.90+0.24*dot(normalize(vec3(p.x*0.006,0.6,0.65)),vec3(-0.75,0.4,0.5));col=tint*fac;gl_Position=projectionMatrix*p;}`,
+        vertexShader: `
+            attribute vec3 dest, tint;
+            uniform float fold, seconds;
+            varying vec3 col;
+            void main(){
+                // Each tier catches the breeze at a different time. The final projection is fixed.
+                vec3 q = position;
+                float wind = sin(1.85 * seconds + q.y * .027 + q.z * .012) + .46 * sin(seconds * 3.1 + q.x * .047);
+                float tip = smoothstep(.5, 1., length(q.xz) / max(24., (590. - q.y) * .47));
+                q.xy += vec2(2.9, 1.6) * wind * tip;
+                float delay = .22 * clamp((555. - position.y) / 500., 0., 1.);
+                q = mix(q, dest, smoothstep(delay, delay + .78, fold));
+                vec4 p = modelViewMatrix * vec4(q, 1.);
+                vec3 direction = normalize(mat3(modelViewMatrix) * vec3(q.x, 32., q.z));
+                float light = dot(direction, vec3(-.65,.48,.58));
+                col = tint * (.63 + .6 * max(light, 0.) + .21 * tip);
+                gl_Position = projectionMatrix * p;
+            }`,
         fragmentShader: `varying vec3 col; void main(){gl_FragColor=vec4(col,1.0);
  #include <colorspace_fragment>
  }`
@@ -385,7 +418,7 @@ function bauble(c) {
  }`
     });
 }
-const balls = [[], [], [], []],
+const balls = [[], [], []],
     glows = [];
 function instances(parent, arr, geometry, material) {
     const inst = new T.InstancedMesh(geometry, material, arr.length);
@@ -395,51 +428,83 @@ function instances(parent, arr, geometry, material) {
     parent.add(inst);
     return inst;
 }
-const caps = [];
-for (let i = 0; i < 11; i++) {
-    let h = 75 + i * 42,
-        r = 218 * pow(1 - (h - 55) / 501, 0.91),
-        count = ~~(3 + r / 18);
-    for (let k = 0; k < count; k++) {
-        let rad = r + range(-14, 2),
-            a = ((k + range(-0.2, 0.2)) * TAU) / count + 1.76 * i,
-            d = range(9.4, 16) * (1 - h * 0.00059);
-        let pt = V(rad * sin(a), h + range(-13, 13), rad * cos(a)),
-            id = (k + i) % 6;
-        balls[[0, 1, 0, 2, 1, 0][id]].push([pt, d]);
-        caps.push([pt.clone().add(V(0, d, 0)), d * 0.32]);
-    }
-}
+const hanging = anchors.map((anchor, i) => {
+    const radius = range(10, 15.8) * (1 - anchor.y * 0.00065);
+    const length = min(anchor.y - 76, radius + range(15, 24));
+    const material = [0, 1, 0, 2, 1, 0, 1][i % 7];
+    const a = Math.atan2(anchor.x, anchor.z);
+    const pt = anchor.clone().sub(V(0, length, 0));
+    const index = balls[material].push([pt, radius]) - 1;
+    return { pt, a, radius, material, index, phase: range(0, TAU), length };
+});
 const sphere = new T.SphereGeometry(1, 20, 13);
-[0xcf0a17, 0xffad21, 0xfff4cc].forEach((c, i) => instances(things, balls[i], sphere, bauble(c)));
-instances(things, caps, new T.CylinderGeometry(0.86, 1, 1.38, 10), champagne);
+const ornaments = [0xd50913, 0xffac11, 0xfff4cc].map((c, i) => instances(things, balls[i], sphere, bauble(c)));
+const caps = new T.InstancedMesh(new T.CylinderGeometry(0.86, 1, 1.38, 10), champagne, hanging.length);
+const strings = new T.InstancedMesh(new T.CylinderGeometry(0.58, 0.58, 1, 5), champagne, hanging.length);
+things.add(caps, strings);
+const pivot = new T.Object3D();
+// Rotate the thread, cap and bauble about the same branch tip.
+function swingOrnaments(t, sway) {
+    for (let i = 0; i < hanging.length; i++) {
+        const { pt, a, radius, material, index, phase, length } = hanging[i];
+        const swing = 0.15 * sin(2.1 * t + phase) + 0.06 * sin(t * 3.46 + a) + sway * (0.8 + 0.24 * cos(phase));
+        const dx = cos(a) * sin(swing),
+            dy = -cos(swing),
+            dz = -sin(a) * sin(swing);
+        pivot.rotation.set(0, a, swing, 'YXZ');
+        pivot.position.set(pt.x + length * dx, pt.y + length * (1 + dy), pt.z + length * dz);
+        pivot.scale.setScalar(radius);
+        pivot.updateMatrix();
+        ornaments[material].setMatrixAt(index, pivot.matrix);
+        pivot.position.set(pt.x + (length - radius) * dx, pt.y + length + (length - radius) * dy, pt.z + (length - radius) * dz);
+        pivot.scale.setScalar(radius * 0.3);
+        pivot.updateMatrix();
+        caps.setMatrixAt(i, pivot.matrix);
+        pivot.position.set(pt.x + length * 0.5 * dx, pt.y + length * (1 + 0.5 * dy), pt.z + length * 0.5 * dz);
+        pivot.scale.set(1, length, 1);
+        pivot.updateMatrix();
+        strings.setMatrixAt(i, pivot.matrix);
+    }
+    for (const inst of ornaments) inst.instanceMatrix.needsUpdate = true;
+    caps.instanceMatrix.needsUpdate = strings.instanceMatrix.needsUpdate = true;
+}
 const wire = mat(0xc59142, 20),
     beads = [],
     bulbs = [];
 function garland(t, phase) {
-    let a = t * TAU * 5.65 + phase;
-    const y = 62 + 470 * t + 11 * cos(a * 3.4 + 1.1) * (1 - t * 0.7);
-    let r = 223 * pow(1 - (y - 55) / 507, 0.92) + 3;
+    const a = t * TAU * 6.3 + phase;
+    const y = 132 + 391 * t + (18 * cos(a * 4.15 + 1.1) + 5 * sin(a * 2.25)) * (1 - t * 0.8);
+    let r = 227 * pow(1 - (y - 108) / 456, 0.93) + 4 + 4 * sin(a * 4.15);
+    // Leave room for the baubles to swing behind the strand.
+    if (phase === 0) {
+        const base = r;
+        for (const { pt, radius } of hanging) {
+            const radial = pt.x * sin(a) + pt.z * cos(a);
+            if (radial < base - 24) continue;
+            const distance = hypot(y - pt.y, pt.x * cos(a) - pt.z * sin(a));
+            r = max(r, mix(radial + radius + 5, base, smooth(radius * .72, radius * 3.1, distance)));
+        }
+    }
     return V(sin(a) * r, y, cos(a) * r);
 }
 tube(
     things,
     Array.from({ length: 321 }, (_, i) => garland(i / 320, 0)),
-    1.2,
+    0.83,
     wire,
     540
 );
 for (let i = 0; i < 700; i++) {
     const p = garland(i / 700, 0);
-    if (i % 5 === 0) {
+    if (i % 4 === 0) {
         bulbs.push([p, 3.2]);
-        glows.push([p, range(23, 44)]);
+        glows.push([p, range(33, 50)]);
     } else if (i % 2 === 0) beads.push([p, 1.95]);
 }
 for (let i = 0; i < 175; i++) {
     let p = garland(rand(), range(1, 5)).multiply(V(0.94, 1, 0.94));
     bulbs.push([p, range(1.5, 3.1)]);
-    glows.push([p, range(18, 34)]);
+    glows.push([p, range(20, 41)]);
 }
 instances(things, beads, new T.SphereGeometry(1, 7, 6), champagne);
 instances(things, bulbs, new T.SphereGeometry(1, 8, 7), new T.MeshBasicMaterial({ color: 0xfff7b4 }));
@@ -468,9 +533,8 @@ sg.setAttribute('position', new T.Float32BufferAttribute(sp, 3));
 sg.setAttribute('color', new T.Float32BufferAttribute(sc, 3));
 mesh(star, sg, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }));
 mesh(star, new T.CylinderGeometry(2, 6, 32, 10), gold, 0, -31, 0);
-glows.push([V(0, 600, -6), 148]);
-const glowTime = { value: 0 },
-    dim = { value: 1 },
+glows.push([V(0, 600, -6), 205]);
+const dim = { value: 1 },
     pixelScale = { value: 1 };
 {
     const g = new T.BufferGeometry();
@@ -492,19 +556,42 @@ const glowTime = { value: 0 },
         transparent: true,
         depthWrite: false,
         blending: T.NormalBlending,
-        uniforms: { uT: glowTime, uScale: pixelScale, uA: dim },
+        uniforms: { uT: clock, uScale: pixelScale, uA: dim },
         vertexShader: `
- attribute float w;uniform float uT,uScale;varying float opacity;varying float top;
- void main(){vec4 v=modelViewMatrix*vec4(position,1.);v.z+=4.;gl_Position=projectionMatrix*v;top=step(100.,w);opacity=.72+.24*sin(uT*2.+position.y*.12+position.x);gl_PointSize=w*uScale*(.65+.53*opacity);}`,
-        fragmentShader: `uniform float uA; varying float opacity;varying float top;
- void main(){float d=length(gl_PointCoord-vec2(.5))*2.;float a=pow(max(0.,1.-d),3.1);vec3 c=mix(vec3(1.,.54,.03),vec3(1.,1.,.76),a);gl_FragColor=vec4(c,a*opacity*uA*(1.28-.52*top));}`
+
+            attribute float w;
+            uniform float uT, uScale;
+            varying float strength, top;
+            void main() {
+                vec4 v = modelViewMatrix * vec4(position, 1.);
+                v.z += 4.;
+                gl_Position = projectionMatrix * v;
+                top = step(100., w);
+                float phase = dot(position, vec3(1.47, .62, .96));
+                float flicker = .5 + .5 * sin(uT * 3.6 + phase);
+                float wave = pow(.5 + .5 * cos(position.y * .036 - uT * 3.4), 5.);
+                strength = mix(.42 + .44 * flicker + .52 * wave, .92 + .13 * sin(uT * 3.), top);
+                gl_PointSize = w * uScale * (.64 + .5 * strength);
+            }
+        `,
+        fragmentShader: `
+            uniform float uA;
+            varying float strength, top;
+            void main() {
+                vec2 xy = abs(gl_PointCoord * 2. - 1.);
+                float d = length(xy);
+                float halo = pow(max(0., 1.-d), mix(3.35, 2.25, top));
+                float glint = max(0., strength - .87) * exp(-min(xy.x,xy.y)*34.) * max(0., 1.-d);
+                vec3 c = mix(vec3(1.,.58,.045), vec3(1.,1.,.8), halo);
+                gl_FragColor = vec4(c, uA * (halo * strength * (1.2 - .51 * top) + glint));
+            }`
     });
     things.add(new T.Points(g, m));
 }
 // A quiet, paper-coloured field of falling snow.
 const canvas = $('#snow'),
     ctx = canvas.getContext('2d');
-const flakes = Array.from({ length: 160 }, (_, i) => [rand(), rand(), range(0.8, 2.65), range(6, 24), range(0.2, 0.76), i % 11 === 0]);
+const flakes = Array.from({ length: 160 }, (_, i) => [rand(), rand(), range(0.8, 2.65), range(10, 38), range(0.2, 0.76), i % 11 === 0]);
 function snowfall(t) {
     const W = canvas.clientWidth,
         H = canvas.clientHeight,
@@ -512,7 +599,7 @@ function snowfall(t) {
     ctx.clearRect(0, 0, W, H);
     for (let i = 0; i < N; i++) {
         let [u, v, r, s, op, detail] = flakes[i],
-            x = u * W + 10 * sin(t * 0.52 + i),
+            x = u * W + s * 0.58 * sin(t * 0.62 + i) + 7 * sin(t * 1.2 + v * 14),
             y = ((v * (H + 40) + s * t) % (H + 40)) - 20;
         ctx.save();
         ctx.translate(x, y);
@@ -552,12 +639,21 @@ let lost = false,
     aim = 0,
     angle = -0.33,
     vel = 0,
+    pitch = 0.21,
+    lastInput = -5,
+    swaying = 0,
+    swingSpeed = 0,
     drag = null,
     paused = false,
     prev = 0,
     id = 0,
     dirty = true;
-const duration = 1.95;
+const duration = 1.85;
+const limitPitch = (a) => max(0.055, min(0.84, a));
+function nudge(impulse) {
+    lastInput = time;
+    if (!paused && !reduce.matches) swingSpeed = max(-4, min(4, swingSpeed + impulse));
+}
 function resize() {
     if (lost) return;
     const main = $('main');
@@ -580,10 +676,10 @@ function draw() {
     let p = progress,
         q = smooth(0, 0.79, p),
         alpha = smooth(0.835, 1, p),
-        lift = mix(0.218, Math.PI / 2, q);
+        lift = mix(pitch, Math.PI / 2, q);
     let st = sin(lift),
         ct = cos(lift),
-        fold = smooth(0.39, 0.8, p);
+        fold = clamp((p - 0.34) / 0.45);
     // Preserve one image pixel per world unit in the final overhead projection.
     let high = max(644 * ct * (1 - smooth(0.41, 0.69, p)), 555 * ct + 50 * st, 274 * st),
         low = 274 * st + 20 * ct;
@@ -602,10 +698,12 @@ function draw() {
     root.rotation.y = yaw;
     star.rotation.y = -yaw;
     bend.value = fold;
-    const fade = 1 - smooth(0.395, 0.554, p);
+    const fade = 1 - smooth(0.365, 0.545, p);
     tree.visible = fade > 0.002;
     if (tree.visible) {
         star.scale.setScalar(fade);
+        star.rotation.z = 0.045 * sin(time * 1.85) + swaying * 0.14;
+        swingOrnaments(time, swaying);
         star.position.y = 600 * (0.85 + 0.15 * fade);
         things.scale.setScalar(0.55 + 0.45 * fade);
         trunk.scale.setScalar(fade);
@@ -618,7 +716,7 @@ function draw() {
     ground.opacity = 1 - smooth(0.31, 0.46, p);
     pixelScale.value = zoom * dpr;
     dim.value = fade;
-    glowTime.value = time;
+    clock.value = time;
     const side = zoom * 524;
     disc.style.width = side + 'px';
     disc.style.opacity = alpha;
@@ -641,17 +739,27 @@ function tick(ms) {
         progress = reduce.matches ? aim : clamp(progress + ((aim ? 1 : -1) * dt) / duration);
         dirty = true;
     }
-    if (!paused && !reduce.matches && progress === 0 && !aim && !drag) {
+    const animated = !paused && !reduce.matches && progress < 1;
+    if (animated) {
         time += dt;
-        vel *= Math.exp(-5 * dt);
-        angle += dt * (0.136 + vel);
+        // Damped pendulum response to dragging, independent of display refresh rate.
+        const wave = (swingSpeed + 2.4 * swaying) / 7.6;
+        const next = Math.exp(-2.4 * dt) * (swaying * cos(7.6 * dt) + wave * sin(7.6 * dt));
+        swingSpeed = Math.exp(-2.4 * dt) * 7.6 * (wave * cos(7.6 * dt) - swaying * sin(7.6 * dt)) - 2.4 * next;
+        swaying = next;
+        if (!drag && !aim && progress === 0) {
+            const idle = smooth(1.3, 3.5, time - lastInput);
+            vel *= Math.exp(-3.6 * dt);
+            angle += dt * (idle * (0.146 + 0.045 * cos(time * 0.69)) + vel);
+            pitch = mix(pitch, 0.22 + 0.064 * sin(time * 0.75), 1 - Math.exp(-idle * 1.38 * dt));
+        }
         dirty = true;
     }
     if (dirty) {
         dirty = false;
         draw();
     }
-    if (progress !== aim || (!paused && !reduce.matches && progress === 0 && !drag)) request();
+    if (progress !== aim || animated) request();
 }
 function toggle(show) {
     if (lost) return;
@@ -668,14 +776,14 @@ function toggle(show) {
         stage.removeAttribute('aria-label');
     } else {
         stage.setAttribute('role', 'button');
-        stage.setAttribute('aria-label', 'Tsuki 的圣诞树，按左右键旋转，按回车键查看微信赞赏码');
+        stage.setAttribute('aria-label', 'Tsuki 的圣诞树，用方向键旋转或调整视角，按回车键查看微信赞赏码');
     }
     disc.setAttribute('aria-hidden', String(!show));
     $('footer').classList.toggle('scan', show);
     open.hidden = show;
     back.hidden = save.hidden = !show;
     pause.hidden = show || reduce.matches;
-    hint.textContent = show ? '微信扫码或长按识别，给 Tsuki 赞赏' : '左右拖动旋转圣诞树';
+    hint.textContent = show ? '微信扫码或长按识别，给 Tsuki 赞赏' : '拖动旋转 · 上下滑动调整视角';
     if (focused) (show ? back : open).focus({ preventScroll: true });
     dirty = true;
     request();
@@ -707,7 +815,7 @@ try {
     back.onclick = () => toggle(false);
     pause.onclick = () => {
         paused = !paused;
-        pause.setAttribute('aria-label', paused ? '继续飘雪和旋转' : '暂停飘雪和旋转');
+        pause.setAttribute('aria-label', paused ? '继续播放动画' : '暂停动画');
         pause.querySelector('path').setAttribute('d', paused ? 'M5 3l10 6-10 6z' : 'M6 3v12m6-12v12');
         prev = 0;
         request();
@@ -716,7 +824,7 @@ try {
         if (!e.isPrimary || e.button !== 0 || aim || progress > 0) return;
         stage.setPointerCapture(e.pointerId);
         vel = 0;
-        drag = { x: e.clientX, y: e.clientY, last: e.clientX, t: e.timeStamp, moved: false };
+        drag = { x: e.clientX, y: e.clientY, last: e.clientX, startPitch: pitch, t: e.timeStamp, moved: false };
     });
     stage.addEventListener('pointermove', (e) => {
         if (!drag || !e.isPrimary) return;
@@ -724,6 +832,8 @@ try {
         if (!drag.moved) return;
         const delta = ((e.clientX - drag.last) * 5) / W;
         angle += delta;
+        pitch = limitPitch(drag.startPitch + (1.4 * (e.clientY - drag.y)) / H);
+        nudge(-delta * 4.4);
         vel = min(4, max(-4, (delta * 1000) / max(10, e.timeStamp - drag.t)));
         drag.last = e.clientX;
         drag.t = e.timeStamp;
@@ -736,6 +846,7 @@ try {
         const tap = !drag.moved;
         drag = null;
         prev = 0;
+        nudge(0);
         if (tap) toggle(true);
         else request();
     });
@@ -751,7 +862,15 @@ try {
             e.preventDefault();
             toggle(true);
         }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            pitch = limitPitch(pitch + (e.key === 'ArrowUp' ? 0.12 : -0.12));
+            nudge(0);
+            dirty = true;
+            request();
+        }
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            nudge(e.key === 'ArrowRight' ? -1.6 : 1.6);
             e.preventDefault();
             angle += e.key === 'ArrowRight' ? 0.35 : -0.35;
             dirty = true;

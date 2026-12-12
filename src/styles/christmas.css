@@ -155,7 +155,7 @@ a {
 }
 #stage {
     position: relative;
-    touch-action: pan-y;
+    touch-action: pinch-zoom;
     user-select: none;
     cursor: grab;
     outline-offset: -5px;
