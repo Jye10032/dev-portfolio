@@ -67,6 +67,7 @@ const projects = defineCollection({
         z
             .object({
                 title: z.string(),
+                shortTitle: z.string().trim().min(1).optional(),
                 description: z.string().optional(),
                 publishDate: z.coerce.date(),
                 draft: z.boolean().default(false),
@@ -78,6 +79,7 @@ const projects = defineCollection({
                     .refine((url) => url.startsWith('https://'), '演示地址必须使用 HTTPS')
                     .optional(),
                 embed: z.boolean().default(false),
+                responsiveDemo: z.boolean().default(false),
                 demoHeight: z.number().int().min(320).max(1200).default(640),
                 seo: seo(image)
             })

@@ -130,6 +130,9 @@ export const seasons = [
 ] as const;
 
 export const welcome = {
+    loadError: '加载失败，请重试',
+    keyHint: '← → 切换四季',
+    swipeHint: '左右滑动切换四季',
     role: '前端工程师',
     intro: '我做 AI 面试和创作工具，也在这里分享开发过程中的技术选择和踩过的坑。'
 };

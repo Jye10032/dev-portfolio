@@ -1,11 +1,13 @@
 ---
 title: 'OpenViking Web Studio'
+shortTitle: 'OpenViking'
 description: '面向 AI Agent 上下文管理的可视化工作台。我的开源贡献覆盖页面结构、国际化、主题切换、新手引导、用量统计与请求审计。'
 publishDate: 2026-10-09
 isFeatured: true
 order: 2
 demo: 'https://openviking-production-1b92.up.railway.app/'
 embed: true
+responsiveDemo: true
 demoHeight: 760
 seo:
     title: 'OpenViking Web Studio：AI Agent 上下文工作台与开源贡献'

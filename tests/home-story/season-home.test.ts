@@ -19,19 +19,68 @@ describe('seasonal homepage', () => {
             }
         );
         vi.stubGlobal('localStorage', { setItem: vi.fn() });
+        vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
         document.body.innerHTML = `
             <div class="landscape" style="--winter:url('winter.webp');--spring:url('spring.webp')" data-season="summer"></div>
             <div class="season-home">
-                <button data-pick="summer"></button><button data-pick="spring"></button><button data-pick="winter"></button>
-                <button data-view></button><button data-motion></button><button data-chime></button>
-                <button data-collapse></button><div id="profile-body"></div><span data-scene-status></span>
+                <button data-pick="spring"></button><button data-pick="summer"></button><button data-pick="autumn"></button><button data-pick="winter"></button>
+                <button data-view></button>
+                <button data-motion></button><button data-chime></button>
+                <button data-collapse></button>
+                <div id="profile-body"></div><span class="sr-only" data-scene-status data-error="加载失败，请重试" data-keys="← → 切换四季"></span>
             </div>`;
         load();
     });
     afterEach(() => {
         leave();
+        vi.restoreAllMocks();
         vi.unstubAllGlobals();
         document.body.innerHTML = '';
+    });
+    it('steps through requested scenes in scenery mode and restores keyboard focus on Escape', async () => {
+        const view = document.querySelector<HTMLButtonElement>('[data-view]')!;
+        const key = (key: string) => document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+        key('ArrowRight');
+        expect(pending).toHaveLength(0);
+        view.click();
+        key('ArrowRight');
+        key('ArrowRight');
+        expect(pending).toHaveLength(2);
+        expect(select('winter').hasAttribute('aria-busy')).toBe(true);
+        pending[1]();
+        pending[0]();
+        await Promise.resolve();
+        expect(layer().dataset.season).toBe('winter');
+        key('Escape');
+        expect(document.activeElement).toBe(view);
+        expect(document.querySelector('[data-viewing]')).toBeNull();
+        key('ArrowLeft');
+        expect(pending).toHaveLength(2);
+    });
+    it('retains the previous scene and exposes an error if a wallpaper cannot be decoded', async () => {
+        vi.stubGlobal(
+            'Image',
+            class {
+                decode() {
+                    return Promise.reject(new Error('offline'));
+                }
+            }
+        );
+        select('winter').click();
+        await Promise.resolve();
+        expect(layer().dataset.season).toBe('summer');
+        expect(document.querySelector('[data-scene-status]:not(.sr-only)')?.textContent).toBe('加载失败，请重试');
+        expect(document.querySelector('[aria-busy]')).toBeNull();
+        expect(localStorage.setItem).not.toHaveBeenCalled();
+    });
+    it('cancels an unfinished switch when the visitor returns to the visible scene', async () => {
+        select('winter').click();
+        select('summer').click();
+        expect(select('winter').hasAttribute('aria-busy')).toBe(false);
+        pending[0]();
+        await Promise.resolve();
+        expect(layer().dataset.season).toBe('summer');
+        expect(localStorage.setItem).not.toHaveBeenCalled();
     });
     it('keeps the last selection if an earlier image finishes decoding late', async () => {
         select('spring').click();

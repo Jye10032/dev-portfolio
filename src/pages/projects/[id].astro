@@ -44,7 +44,11 @@ const related = [newerProject, olderProject].filter((entry): entry is Collection
                 )
             }
         </header>
-        {demo && embed && <ProjectDemo id={`project-demo-${project.id}`} src={demo} title={title} height={demoHeight} />}
+        {
+            demo && embed && (
+                <ProjectDemo id={`project-demo-${project.id}`} src={demo} title={title} height={demoHeight} responsive={project.data.responsiveDemo} />
+            )
+        }
         <div class="project-detail__body prose sm:prose-lg max-w-none">
             <Content />
         </div>

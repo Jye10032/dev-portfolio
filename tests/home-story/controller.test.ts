@@ -248,7 +248,16 @@ describe('home story controller', () => {
         const root = buildStoryRoot();
         const controller = createHomeStoryController(root);
         const stage = root.querySelector<HTMLElement>('[data-home-stage]')!;
-        observeVisibility!([{ target: stage, isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver);
+        const hiddenStage: IntersectionObserverEntry = {
+            target: stage,
+            isIntersecting: false,
+            intersectionRatio: 0,
+            boundingClientRect: stage.getBoundingClientRect(),
+            intersectionRect: new DOMRect(),
+            rootBounds: null,
+            time: performance.now()
+        };
+        observeVisibility!([hiddenStage], {} as IntersectionObserver);
 
         expect(stage.dataset.homeMotion).toBe('paused');
         expect(stage.dataset.homeTyping).toBe('false');

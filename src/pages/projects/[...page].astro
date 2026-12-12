@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
+import IndexBar from '../../components/IndexBar.astro';
 import Pagination from '../../components/Pagination.astro';
 import ProjectShowcase from '../../components/ProjectShowcase.astro';
 import siteConfig from '../../data/site-config';
@@ -16,33 +17,17 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 type Props = { page: Page<CollectionEntry<'projects'>> };
 
 const { page } = Astro.props;
+const links = page.data.map(({ id, data }, index) => ({
+    href: `#project-${id}`,
+    text: data.shortTitle ?? data.title.split(' · ')[0],
+    title: data.title,
+    current: index === 0
+}));
 ---
 
 <BaseLayout title="项目" description="项目介绍与可直接操作的在线演示。" wide>
-    <header class="project-index__header">
-        <h1 class="sr-only">项目</h1>
-        <p>上下滚动浏览项目，直接体验它的功能。</p>
-    </header>
-
-    <div class="project-index">
-        <nav class="project-index__directory" aria-label="项目目录">
-            <p class="project-index__directory-label">项目目录</p>
-            <ol>
-                {
-                    page.data.map((project, index) => (
-                        <li>
-                            <a href={`#project-${project.id}`} data-astro-reload aria-current={index === 0 ? 'location' : undefined}>
-                                <span class="project-index__directory-number" aria-hidden="true">
-                                    {String(page.start + index + 1).padStart(2, '0')}
-                                </span>
-                                <span>{project.data.title}</span>
-                            </a>
-                        </li>
-                    ))
-                }
-            </ol>
-        </nav>
-
+    <project-index class="project-index">
+        <IndexBar sticky title="项目" icon="folder" label="项目目录" links={links} />
         <ol class="project-index__list">
             {
                 page.data.map((project, index) => (
@@ -52,8 +37,7 @@ const { page } = Astro.props;
                 ))
             }
         </ol>
-    </div>
-
+    </project-index>
     {page.lastPage > 1 && <Pagination page={page} class="project-index__pager" />}
 </BaseLayout>
 
@@ -62,159 +46,27 @@ const { page } = Astro.props;
 </script>
 
 <style>
-    /* The three-column project gallery needs more room than the reading shell. */
-    :global(.page-shell--wide:has(.project-index) > main) {
-        max-width: 100rem;
+    /* Keep space for a working demo alongside the introduction. */
+    :global(.page-shell.page-shell--wide:has(.project-index) > main) {
+        max-width: 82rem;
     }
-
-    .project-index__header {
-        max-width: var(--container-6xl);
-        margin-inline: auto;
-        padding-block: 0 2rem;
-    }
-
-    .project-index__header p {
-        color: var(--accent-muted);
-        line-height: 1.75;
-    }
-
     .project-index {
-        display: grid;
-        align-items: start;
-        gap: 1.5rem;
-        margin-bottom: 3rem;
+        display: block;
     }
-
-    .project-index__directory {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        min-width: 0;
-        padding-block: 0.75rem;
-        border-block: 1px solid var(--border-subtle);
-        background: var(--bg-main);
-    }
-
-    .project-index__directory-label {
-        display: none;
-        margin-bottom: 1.25rem;
-        color: var(--accent-muted);
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-    }
-
-    .project-index__directory ol {
-        display: flex;
-        gap: 0.5rem;
-        overflow-x: auto;
-        scrollbar-width: none;
-        list-style: none;
-    }
-
-    .project-index__directory ol::-webkit-scrollbar {
-        display: none;
-    }
-
-    .project-index__directory li {
-        flex: none;
-    }
-
-    .project-index__directory a {
-        display: flex;
-        align-items: baseline;
-        gap: 0.65rem;
-        min-height: 2.75rem;
-        padding: 0.65rem 0.75rem;
-        border-radius: var(--radius-control);
-        color: var(--accent-muted);
-        font-size: 0.8125rem;
-        line-height: 1.6;
-        text-decoration: none;
-    }
-
-    .project-index__directory a[aria-current='location'] {
-        color: var(--text-main);
-        background: var(--bg-muted);
-        font-weight: 600;
-    }
-
-    .project-index__directory a:hover {
-        color: var(--text-main);
-        text-decoration: underline;
-        text-underline-offset: 0.25em;
-    }
-
-    .project-index__directory a:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: -2px;
-    }
-
-    .project-index__directory-number {
-        font-size: 0.6875rem;
-        font-variant-numeric: tabular-nums;
-    }
-
     .project-index__list {
-        display: grid;
-        min-width: 0;
-        gap: 3rem;
         list-style: none;
     }
-
     .project-index__item {
-        display: grid;
-        min-width: 0;
-        scroll-margin-top: 5.5rem;
+        scroll-margin-top: 5rem;
+        padding-block: clamp(2rem, 5vw, 4.5rem);
     }
-
-    @media (min-width: 64rem) {
-        .project-index {
-            grid-template-columns: 10rem minmax(0, 1fr);
-            gap: clamp(1.5rem, 2.5vw, 3rem);
-        }
-
-        .project-index__directory {
-            top: 1.5rem;
-            padding-block: 0.75rem 0;
-            border: 0;
-        }
-
-        .project-index__directory-label {
-            display: block;
-        }
-
-        .project-index__directory ol {
-            display: grid;
-        }
-
-        .project-index__item {
-            scroll-margin-top: 1.5rem;
-        }
+    .project-index__item + .project-index__item {
+        border-top: 2px dashed var(--paper-line);
     }
-
-    @media (min-width: 80rem) {
-        .project-index__item {
-            min-height: calc(100svh - 3rem);
-        }
+    .project-index__item:last-child {
+        padding-bottom: 0;
     }
-
-    @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-        /* Native snapping also permits free scrolling inside a panel taller than the viewport. */
-        :global(html:has(.project-index)) {
-            scroll-snap-type: y mandatory;
-        }
-
-        .project-index__item,
-        :global(body:has(.project-index) .site-nav) {
-            scroll-snap-align: start;
-        }
-
-        :global(body:has(.project-index) footer) {
-            scroll-snap-align: end;
-        }
-    }
-
     :global(.project-index__pager) {
-        margin: 4rem 0;
+        margin-top: 3rem;
     }
 </style>

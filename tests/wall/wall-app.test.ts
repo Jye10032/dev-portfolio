@@ -150,8 +150,8 @@ describe('wall app interactions', () => {
         );
 
         const originalRect = HTMLElement.prototype.getBoundingClientRect;
-        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
-            if ((this as HTMLElement).classList?.contains('wall-note')) {
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            if (this.classList.contains('wall-note')) {
                 return { width: 224, height: 120, top: 0, right: 224, bottom: 120, left: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
             }
             return originalRect.call(this);

@@ -98,6 +98,12 @@ body {
     background-image: var(--winter);
     background-position: 88% center;
 }
+.landscape__previous {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+}
 .landscape::after {
     content: '';
     position: absolute;
@@ -226,13 +232,20 @@ body {
 }
 
 /* The reading sheet leaves the edges of the scene visible on every route. */
+.page-shell {
+    --sheet-inset: clamp(1rem, 4vw, 3rem);
+}
 .page-shell:not(:has(.season-home)) > main,
 .page-shell > footer {
     background: color-mix(in srgb, var(--bg-main) 97%, transparent);
     border: 2px solid var(--outline);
     box-shadow: 4px 5px var(--surface-shadow);
-    padding: clamp(1rem, 4vw, 3rem);
+    padding: var(--sheet-inset);
     margin-block: 2rem 0;
+}
+.page-shell > main:has(.index-bar) {
+    color: var(--label);
+    background: color-mix(in srgb, var(--panel) 99%, transparent);
 }
 .page-shell > footer {
     margin-bottom: 2rem;
@@ -246,12 +259,19 @@ body {
     padding-top: 1rem;
 }
 @media (max-width: 40rem) {
+    /* On narrow reading pages the paper covers the entire animated area. */
+    body:has(.index-bar) .weather {
+        display: none;
+    }
     .page-shell:not(:has(.season-home)) > main {
         margin-inline: -1rem;
         width: calc(100% + 2rem);
         border-inline: 0;
         margin-top: 1rem;
         box-shadow: none;
+    }
+    .page-shell:not(:has(.season-home)) > main:has(.index-bar) {
+        margin-top: 0;
     }
 }
 

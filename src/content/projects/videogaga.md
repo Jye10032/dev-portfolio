@@ -5,6 +5,7 @@ publishDate: '2026-10-10'
 order: 3
 demo: 'https://frontend-production-7ab5.up.railway.app/'
 embed: true
+responsiveDemo: true
 demoHeight: 760
 seo:
     title: 'VideoGaga：从故事到成片的 AI 漫剧创作工作台'

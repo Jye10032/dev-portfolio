@@ -1,35 +1,17 @@
-let activeRoot: HTMLElement | null = null;
-let cleanup: (() => void) | undefined;
-
-function teardown() {
-    cleanup?.();
-    cleanup = undefined;
-    activeRoot = null;
-}
-
-function setup() {
-    const root = document.querySelector<HTMLElement>('.project-index');
-    if (root === activeRoot) return;
-    teardown();
-    if (!root) return;
-    activeRoot = root;
-
+function trackProject(root: HTMLElement) {
     const panels = Array.from(root.querySelectorAll<HTMLElement>('.project-index__item'));
-    const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('.project-index__directory a'));
-    const directory = root.querySelector<HTMLElement>('.project-index__directory');
-    const desktop = window.matchMedia('(min-width: 64rem)');
+    const directory = root.querySelector<HTMLElement>('.index-bar')!;
+    const links = Array.from(directory.querySelectorAll<HTMLAnchorElement>('a'));
     let frame = 0;
     let current = '';
 
-    // CSS owns scrolling. The script only keeps the directory in sync, including reduced-motion mode.
+    // The last project can be shorter than the viewport. Reaching the end
+    // should still activate its link even when its heading cannot reach the bar.
     const update = () => {
         frame = 0;
-        const offset = desktop.matches ? 24 : (directory?.offsetHeight ?? 0) + 16;
-        const readingLine = offset + Math.min(160, window.innerHeight * 0.2);
-        let active = panels[0];
-        for (const panel of panels) {
-            if (panel.getBoundingClientRect().top <= readingLine) active = panel;
-        }
+        const line = directory.offsetHeight + Math.min(160, window.innerHeight * 0.2);
+        const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+        const active = atBottom ? panels.at(-1) : (panels.findLast((panel) => panel.getBoundingClientRect().top <= line) ?? panels[0]);
         if (!active || active.id === current) return;
         current = active.id;
         for (const link of links) {
@@ -38,14 +20,11 @@ function setup() {
                 continue;
             }
             link.setAttribute('aria-current', 'location');
-            // Reveal the current title horizontally without moving the surrounding page.
-            const list = link.closest('ol');
-            if (!desktop.matches && list) {
-                const linkRect = link.getBoundingClientRect();
-                const listRect = list.getBoundingClientRect();
-                if (linkRect.left < listRect.left) list.scrollLeft += linkRect.left - listRect.left;
-                else if (linkRect.right > listRect.right) list.scrollLeft += linkRect.right - listRect.right;
-            }
+            const list = link.closest('ol')!;
+            const bounds = list.getBoundingClientRect();
+            const item = link.getBoundingClientRect();
+            if (item.left < bounds.left) list.scrollLeft += item.left - bounds.left;
+            else if (item.right > bounds.right) list.scrollLeft += item.right - bounds.right;
         }
     };
 
@@ -58,7 +37,7 @@ function setup() {
     window.addEventListener('resize', scheduleUpdate);
     update();
 
-    cleanup = () => {
+    return () => {
         cancelAnimationFrame(frame);
         observer.disconnect();
         window.removeEventListener('scroll', scheduleUpdate);
@@ -66,6 +45,15 @@ function setup() {
     };
 }
 
-setup();
-document.addEventListener('astro:page-load', setup);
-document.addEventListener('astro:before-swap', teardown);
+class ProjectIndex extends HTMLElement {
+    private cleanup?: () => void;
+    connectedCallback() {
+        this.cleanup?.();
+        this.cleanup = trackProject(this);
+    }
+    disconnectedCallback() {
+        this.cleanup?.();
+    }
+}
+
+if (!customElements.get('project-index')) customElements.define('project-index', ProjectIndex);

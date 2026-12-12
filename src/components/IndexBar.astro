@@ -1,0 +1,138 @@
+---
+import PixelIcon from './scenery/PixelIcon.astro';
+
+type Props = {
+    title: string;
+    icon: 'book' | 'folder';
+    label: string;
+    links: { href: string; text: string; title?: string; count?: number; current: boolean }[];
+    sticky?: boolean;
+};
+const { title, icon, label, links, sticky = false } = Astro.props;
+---
+
+<header class:list={['index-bar', { 'index-bar--sticky': sticky }]}>
+    <h1><PixelIcon name={icon} size={28} />{title}</h1>
+    <nav aria-label={label}>
+        <ol>
+            {
+                links.map((link) => (
+                    <li>
+                        <a
+                            href={link.href}
+                            title={link.title}
+                            aria-current={link.current ? (link.href.startsWith('#') ? 'location' : 'page') : undefined}
+                            data-astro-reload={link.href.startsWith('#') || undefined}
+                        >
+                            {link.text}
+                            {link.count !== undefined && <span>{link.count}</span>}
+                        </a>
+                    </li>
+                ))
+            }
+        </ol>
+    </nav>
+</header>
+
+<style>
+    .index-bar {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        justify-content: space-between;
+        color: var(--label);
+        padding: 0.85rem var(--sheet-inset);
+        margin: calc(-1 * var(--sheet-inset)) calc(-1 * var(--sheet-inset)) 0;
+        background: var(--season-soft);
+        border-bottom: 2px solid var(--outline);
+        box-shadow: inset 0 2px var(--panel-shine);
+    }
+    .index-bar--sticky {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+    }
+    h1,
+    ol,
+    a {
+        display: flex;
+        align-items: center;
+    }
+    h1 {
+        font: 1.75rem/1 var(--pixel);
+        gap: 0.75rem;
+        flex: none;
+    }
+    nav {
+        min-width: 0;
+    }
+    ol {
+        list-style: none;
+        gap: 0.35rem;
+        overflow-x: auto;
+        padding: 2px 4px 5px 2px;
+        scrollbar-width: thin;
+    }
+    a {
+        justify-content: center;
+        min-height: 2.6rem;
+        gap: 0.5rem;
+        padding-inline: 1rem;
+        font: 500 1.16rem/1 var(--pixel);
+        text-decoration: none;
+        white-space: nowrap;
+        border: 2px solid transparent;
+    }
+    a span {
+        opacity: 0.8;
+        font-size: 1rem;
+    }
+    a:hover {
+        background: color-mix(in srgb, var(--panel) 55%, transparent);
+    }
+    a[aria-current] {
+        background: var(--panel);
+        border-color: var(--outline);
+        box-shadow: 2px 2px 0 var(--outline);
+    }
+    a:focus-visible {
+        outline: 2px dashed var(--season-dark);
+        outline-offset: -4px;
+    }
+    @media (max-width: 44rem) {
+        .index-bar {
+            padding: 0.5rem 0.75rem;
+            gap: 0.6rem;
+        }
+        h1 {
+            font-size: 1.25rem;
+            gap: 0.4rem;
+        }
+        .index-bar--sticky h1 {
+            position: absolute;
+            clip-path: inset(50%);
+        }
+        nav {
+            flex: 1;
+        }
+        ol {
+            gap: 0;
+        }
+        li {
+            flex: 1;
+        }
+        a {
+            padding-inline: 0.2rem;
+            gap: 0.3rem;
+            font-size: clamp(0.9rem, 4.3vw, 1.1rem);
+        }
+        a span {
+            font-size: 0.85rem;
+        }
+    }
+    @media (max-width: 23rem) {
+        h1 :global(svg) {
+            display: none;
+        }
+    }
+</style>

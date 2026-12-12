@@ -213,6 +213,27 @@ body:has([data-still]) [data-motion] span:last-child,
 }
 html:has([data-viewing]) {
     overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+}
+[data-scene-status]:not(.sr-only) {
+    position: fixed;
+    z-index: 4;
+    max-width: min(80vw, 24rem);
+    left: 50%;
+    bottom: calc(7rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    padding: 0.58rem 1rem;
+    pointer-events: none;
+    text-align: center;
+    color: var(--sky-ink);
+    background: color-mix(in srgb, var(--nav-shade) 92%, transparent);
+    box-shadow: 3px 3px var(--surface-shadow);
+    font-size: 0.94rem;
+    width: max-content;
+}
+[data-viewing] [data-scene-status] {
+    max-width: calc(100vw - 9rem);
+    bottom: calc(2.25rem + env(safe-area-inset-bottom));
 }
 body:has([data-viewing]) :is(.site-nav, .profile, .season-picker, .to-journal, [data-motion], .journal, .site-footer) {
     visibility: hidden;

@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ProjectDemo from './ProjectDemo.astro';
+import PixelIcon from './scenery/PixelIcon.astro';
 
 type Props = {
     project: CollectionEntry<'projects'>;
@@ -8,117 +9,126 @@ type Props = {
 };
 
 const { project, index } = Astro.props;
-const { title, description, demo, embed, demoHeight } = project.data;
+const { title, description, demo, embed, demoHeight, responsiveDemo } = project.data;
 const hasDemo = Boolean(demo && embed);
 const titleId = `project-title-${project.id}`;
+const [name, ...subtitle] = title.split(' · ');
+const icons = { fementor: 'computer', 'openviking-web-studio': 'database', videogaga: 'movie' } as const;
+const icon = icons[project.id as keyof typeof icons] ?? 'folder';
 ---
 
 <article class:list={['project-showcase', { 'project-showcase--with-demo': hasDemo }]} aria-labelledby={titleId}>
     <div class="project-showcase__intro">
-        <p class="project-showcase__number">项目 / {String(index).padStart(2, '0')}</p>
-        <h2 id={titleId} class="project-showcase__title">
-            <a href={`/projects/${project.id}/`}>
-                {title.split(' · ').map((part, index) => (
-                    <>
-                        {index > 0 && ' · '}
-                        <span class="project-showcase__title-part">{part}</span>
-                    </>
-                ))}
-            </a>
+        <p class="project-showcase__number" aria-hidden="true"><PixelIcon name={icon} size={54} /> / {String(index).padStart(2, '0')}</p>
+        <h2 id={titleId}>
+            <a href={`/projects/${project.id}/`}>{name}{subtitle.length > 0 && <span>{subtitle.join(' · ')}</span>}</a>
         </h2>
         {description && <p class="project-showcase__description">{description}</p>}
         <div class="project-showcase__links">
-            <a href={`/projects/${project.id}/`}>项目详情 <span aria-hidden="true">→</span></a>
+            <a href={`/projects/${project.id}/`}>项目详情 <PixelIcon name="arrow" size={14} /></a>
             {
                 demo && !embed && (
                     <a href={demo} target="_blank" rel="noopener noreferrer">
-                        访问网站 <span aria-hidden="true">↗</span>
+                        访问网站 ↗
                     </a>
                 )
             }
         </div>
     </div>
-    {hasDemo && demo && <ProjectDemo id={`project-demo-${project.id}`} src={demo} title={title} height={demoHeight} variant="showcase" />}
+    {
+        hasDemo && demo && (
+            <ProjectDemo id={`project-demo-${project.id}`} src={demo} title={title} height={demoHeight} responsive={responsiveDemo} variant="showcase" />
+        )
+    }
 </article>
 
 <style>
     .project-showcase {
         display: grid;
-        align-content: start;
         align-items: start;
-        gap: 1.5rem;
-        padding-block: 1.5rem 0;
-        border-top: 1px solid var(--border-subtle);
+        gap: 1.2rem;
     }
-
     .project-showcase__intro {
         min-width: 0;
     }
-
     .project-showcase__number {
-        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font: 1.3rem/1 var(--pixel);
         color: var(--accent-muted);
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
+        margin-bottom: 1rem;
     }
-
-    .project-showcase__title {
-        max-width: 30ch;
-        font-family: var(--font-serif);
-        font-size: clamp(1.75rem, 2.6vw, 2.5rem);
-        font-weight: 500;
-        line-height: 1.25;
+    h2 {
+        font: 600 clamp(2rem, 3vw, 2.55rem)/1.1 var(--pixel);
         text-wrap: balance;
     }
-
+    h2 span {
+        display: block;
+        font: 600 1.18rem/1.55 var(--font-sans);
+        margin-top: 0.4rem;
+    }
     .project-showcase__description {
-        max-width: 62ch;
-        margin-top: 0.75rem;
+        max-width: 60ch;
+        margin-top: 1rem;
         color: var(--accent-muted);
-        font-size: 0.9375rem;
-        line-height: 1.9;
+        line-height: 1.8;
+        text-wrap: pretty;
     }
-
-    .project-showcase__title-part {
-        display: inline-block;
-        max-width: 100%;
-    }
-
     .project-showcase__links {
         display: flex;
         flex-wrap: wrap;
         gap: 0.5rem 1.5rem;
-        margin-top: 1.25rem;
+        margin-top: 1.2rem;
     }
-
     .project-showcase__links a {
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.8rem;
         min-height: 2.75rem;
-        font-size: 0.875rem;
-        text-decoration: underline;
+        color: var(--season-dark);
+        font-weight: 600;
+    }
+    .project-showcase__links a:hover {
         text-underline-offset: 0.3em;
     }
-
     .project-showcase a:focus-visible {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--season-dark);
         outline-offset: 4px;
     }
-
-    @media (min-width: 80rem) {
+    @media (min-width: 64rem) {
         .project-showcase--with-demo {
-            grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.8fr);
-            column-gap: clamp(2rem, 3vw, 3rem);
+            grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.65fr);
+            column-gap: clamp(2rem, 3.8vw, 4rem);
         }
-
-        .project-showcase__title {
-            font-size: clamp(1.75rem, 2.25vw, 2.5rem);
-            line-height: 1.35;
+        .project-showcase:has([aria-pressed='true']) {
+            grid-template-columns: minmax(0, 1fr);
         }
-
+    }
+    @media (max-width: 63.999rem) {
+        .project-showcase__number {
+            float: left;
+            margin: 0.25rem 1rem 0 0;
+            font-size: 0;
+            gap: 0;
+        }
+        h2 {
+            min-height: 3.5rem;
+            display: flex;
+            align-items: center;
+            font-size: 1.85rem;
+        }
+        h2 span {
+            margin: 0;
+            font-size: 1rem;
+        }
         .project-showcase__description {
-            margin-top: 1.25rem;
+            clear: both;
+            margin-top: 0.8rem;
+            font-size: 0.94rem;
+        }
+        .project-showcase__links {
+            margin-top: 0.35rem;
         }
     }
 </style>

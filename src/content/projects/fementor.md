@@ -5,6 +5,7 @@ publishDate: '2026-10-02'
 order: 1
 demo: 'https://fementor.misaka.design/'
 embed: true
+responsiveDemo: true
 demoHeight: 760
 ---
 

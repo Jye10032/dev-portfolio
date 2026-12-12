@@ -1,77 +1,54 @@
 ---
 import { getCollection } from 'astro:content';
 import { getAllTags } from '../utils/data-utils';
+import IndexBar from './IndexBar.astro';
 
-type Props = {
-    active?: 'all' | 'articles' | 'notes';
-};
+type Props = { active?: 'all' | 'articles' | 'notes' };
 
 const { active = 'all' } = Astro.props;
 const posts = await getCollection('blog', ({ data }) => !data.draft && data.lang === 'zh-CN');
-// getAllTags carries counts and is already ordered most-used first.
-const popularTags = getAllTags(posts).slice(0, 10);
-
-const typeLinks = [
-    { id: 'all', href: '/blog/', label: '全部' },
-    { id: 'articles', href: '/blog/articles/', label: '长文' },
-    { id: 'notes', href: '/blog/notes/', label: '札记' }
-] as const;
+const popularTags = getAllTags(posts).slice(0, 6);
+const articles = posts.filter(({ data }) => data.type === 'article').length;
+const links = [
+    { href: '/blog/', text: '全部', count: posts.length, current: active === 'all' },
+    { href: '/blog/articles/', text: '长文', count: articles, current: active === 'articles' },
+    { href: '/blog/notes/', text: '札记', count: posts.length - articles, current: active === 'notes' }
+];
 ---
 
-<header class="mb-12 sm:mb-16">
-    <!-- The nav already says where you are; keep the h1 for document outline only. -->
-    <h1 class="sr-only">写作</h1>
-
-    <nav class="flex flex-wrap gap-2 text-sm" aria-label="内容类型">
-        {
-            typeLinks.map((link) => (
-                <a
-                    href={link.href}
-                    aria-current={active === link.id ? 'page' : undefined}
-                    class="blog-type-link"
-                >
-                    {link.label}
-                </a>
-            ))
-        }
-    </nav>
-
-    {
-        popularTags.length > 0 && (
-            <nav class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-label="热门主题">
-                <span class="mr-1 opacity-60">主题</span>
-                {popularTags.map((tag) => (
-                    <a href={`/tags/${tag.id}/`} class="py-1">
-                        #{tag.name}
-                    </a>
-                ))}
-                <a class="py-1" href="/tags/">
-                    全部主题
-                </a>
-            </nav>
-        )
-    }
-</header>
+<IndexBar title="写作" icon="book" label="内容类型" links={links} />
+{
+    popularTags.length > 0 && (
+        <nav class="topics" aria-label="热门主题">
+            {popularTags.map((tag) => (
+                <a href={`/tags/${tag.id}/`}>#{tag.name}</a>
+            ))}
+            <a href="/tags/">全部主题 →</a>
+        </nav>
+    )
+}
 
 <style>
-    .blog-type-link {
-        padding: 0.375rem 0.75rem;
-        border-radius: var(--radius-control);
-        transition: background-color 160ms ease;
+    .topics {
+        display: flex;
+        align-items: center;
+        gap: 0 1rem;
+        flex-wrap: wrap;
+        color: var(--season-dark);
+        padding-block: 1.1rem;
+        font-size: 0.9rem;
+        border-bottom: 1px solid var(--paper-line);
     }
-
-    .blog-type-link:hover,
-    .blog-type-link[aria-current='page'] {
-        background-color: var(--bg-muted);
-        text-decoration: none;
+    .topics a {
+        padding-block: 0.3rem;
     }
-
-    .blog-type-link[aria-current='page'] {
-        font-weight: 700;
+    .topics a:last-child {
+        margin-left: auto;
     }
-
-    .blog-type-link:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
+    @media (max-width: 40rem) {
+        .topics {
+            padding-block: 0.65rem;
+            font-size: 0.85rem;
+        }
     }
 </style>
