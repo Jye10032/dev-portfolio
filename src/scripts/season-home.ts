@@ -69,6 +69,9 @@ document.addEventListener('astro:page-load', () => {
     const collapse = root.querySelector<HTMLButtonElement>('[data-collapse]')!;
     const bell = root.querySelector<HTMLButtonElement>('[data-chime]')!;
     const status = root.querySelector<HTMLElement>('[data-scene-status]')!;
+    const pauseLabel = motion.title;
+    const collapseLabel = collapse.title;
+    const viewLabel = view.title;
     const save = (key: string, value: string) => {
         try {
             localStorage.setItem(key, value);
@@ -78,7 +81,7 @@ document.addEventListener('astro:page-load', () => {
     };
     const sync = () => {
         for (const pick of picks) pick.setAttribute('aria-pressed', String(pick.dataset.pick === layer.dataset.season));
-        label(motion, layer.hasAttribute('data-still') ? '播放动效' : '暂停动效');
+        label(motion, layer.hasAttribute('data-still') ? motion.dataset.play! : pauseLabel);
     };
     sync();
     let request = 0;
@@ -157,7 +160,7 @@ document.addEventListener('astro:page-load', () => {
         'click',
         () => {
             const hidden = root.querySelector('#profile-body')!.toggleAttribute('hidden');
-            label(collapse, hidden ? '展开名片' : '收起名片');
+            label(collapse, hidden ? collapse.dataset.expand! : collapseLabel);
             collapse.setAttribute('aria-expanded', String(!hidden));
         },
         { signal }
@@ -165,7 +168,7 @@ document.addEventListener('astro:page-load', () => {
     const showView = (active: boolean) => {
         if (active) window.scrollTo({ top: 0, behavior: 'instant' });
         root.toggleAttribute('data-viewing', active);
-        label(view, active ? '返回首页' : '只看风景');
+        label(view, active ? view.dataset.back! : viewLabel);
         if (active) {
             const touch = window.matchMedia?.('(pointer: coarse)').matches;
             notice((touch ? status.dataset.swipe : status.dataset.keys) ?? '');

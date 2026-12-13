@@ -24,6 +24,7 @@ export async function GET() {
             (post): SearchEntry => ({
                 kind: post.data.type === 'article' ? '长文' : '札记',
                 href: getPostHref(post),
+                lang: post.data.lang,
                 title: post.data.title,
                 tags: post.data.tags,
                 summary: post.data.excerpt

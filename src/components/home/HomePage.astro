@@ -1,0 +1,205 @@
+---
+import { getCollection } from 'astro:content';
+import SeasonHome from './SeasonHome.astro';
+import VisitorStats from './VisitorStats.astro';
+import PixelIcon from '../scenery/PixelIcon.astro';
+import { englishProjectTitles, englishTagNames, homeCopy } from '../../data/home-story';
+import siteConfig, { blogPages, homePages } from '../../data/site-config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import type { Language } from '../../types';
+import { sortProjectsByOrder } from '../../utils/data-utils';
+import { getHomeJournal } from '../../utils/home-journal';
+
+type Props = { lang: Language };
+const { lang } = Astro.props;
+const isEnglish = lang === 'en';
+const { journal, profile } = homeCopy[lang];
+const { latest, recommendations, tags } = getHomeJournal(await getCollection('blog'), lang);
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(sortProjectsByOrder).slice(0, 3);
+---
+
+<BaseLayout
+    {lang}
+    alternates={Object.values(homePages)}
+    description={isEnglish ? profile.intro : siteConfig.description}
+    alternate={isEnglish ? homePages['zh-CN'] : homePages.en}
+    wide
+>
+    <SeasonHome {lang} />
+    <section id="journal" class="journal pixel-frame" aria-label={journal.title}>
+        <div class="journal__columns">
+            <section>
+                <h2>
+                    <PixelIcon name="book" size={25} />{journal.latest}
+                    <a href={isEnglish ? blogPages.en.href : '/blog/'} hreflang={lang}>{journal.allPosts} →</a>
+                </h2>
+                {
+                    latest.map((post) => (
+                        <a class="entry" href={post.href} hreflang={post.hreflang}>
+                            <time datetime={post.date}>{post.date.slice(0, 10).replaceAll('-', '.')}</time>
+                            {isEnglish && <span class="entry__language">{journal.edition[post.hreflang]}</span>}
+                            <h3 lang={post.lang}>{post.title}</h3>
+                            {post.excerpt && <p lang={post.lang}>{post.excerpt}</p>}
+                        </a>
+                    ))
+                }
+            </section>
+            <div>
+                <section>
+                    <h2><PixelIcon name="folder" size={25} />{journal.projects}<a href="/projects/" hreflang="zh-CN">{journal.allProjects} →</a></h2>
+                    {
+                        projects.map((project) => (
+                            <a class="entry entry--small" href={`/projects/${project.id}/`} hreflang="zh-CN">
+                                {isEnglish ? (englishProjectTitles[project.id] ?? project.data.title) : project.data.title}
+                                <PixelIcon name="arrow" size={14} />
+                            </a>
+                        ))
+                    }
+                </section>
+                <section>
+                    <h2><PixelIcon name="heart" size={20} />{journal.picks}</h2>
+                    {
+                        recommendations.map((post) => (
+                            <a class="entry entry--small" href={post.href} hreflang={post.hreflang}>
+                                <span lang={post.lang}>{post.title}</span>
+                                {isEnglish && <span class="entry__language">{journal.edition[post.hreflang]}</span>}
+                            </a>
+                        ))
+                    }
+                </section>
+                <nav class="journal__tags" aria-label={journal.tags}>
+                    {
+                        tags.map((tag) => (
+                            <a href={`/tags/${tag.id}/`} hreflang="zh-CN">
+                                #{isEnglish ? (englishTagNames[tag.id] ?? tag.name) : tag.name}
+                            </a>
+                        ))
+                    }
+                </nav>
+            </div>
+        </div>
+        <div class="journal__end">
+            <a class="pixel-link" href="/story/" hreflang="zh-CN"><PixelIcon name="terminal" size={19} />{journal.tour}</a>
+            <a href="/about/" hreflang="zh-CN">{journal.about} →</a>
+        </div>
+        <VisitorStats {lang} />
+    </section>
+</BaseLayout>
+<style>
+    .journal {
+        padding: clamp(1.25rem, 4vw, 3rem);
+        scroll-margin-top: 2rem;
+    }
+    .journal__columns {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: clamp(2rem, 6vw, 5rem);
+    }
+    .journal h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font: 1.6rem/1.4 var(--pixel);
+        margin-bottom: 0.6rem;
+    }
+    .journal h2:lang(en),
+    .entry h3:lang(en) {
+        font-family: var(--pixel);
+        font-weight: 500;
+    }
+    h2 a {
+        margin-left: auto;
+        font: 0.88rem var(--font-copy);
+        color: var(--season-dark);
+        white-space: nowrap;
+    }
+    .entry {
+        display: block;
+        padding: 1.1rem 0;
+        border-bottom: 1px dashed var(--paper-line);
+    }
+    .entry:hover {
+        text-decoration: none;
+        color: var(--season-dark);
+    }
+    .entry h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin: 0.25rem 0;
+        text-wrap: balance;
+    }
+    .entry h3:lang(en) {
+        font-size: clamp(1.25rem, 5vw, 1.375rem);
+        line-height: 1.3;
+    }
+    .entry p {
+        font-size: 0.94rem;
+        line-height: 1.75;
+        color: var(--accent-muted);
+    }
+    .entry time {
+        font: 1rem var(--pixel);
+        color: var(--accent-muted);
+    }
+    .entry__language {
+        font-size: 0.8rem;
+        white-space: nowrap;
+        color: var(--accent-muted);
+    }
+    time + .entry__language {
+        margin-left: 0.75rem;
+    }
+    .entry[hreflang='en'] .entry__language {
+        font-weight: 500;
+        color: var(--season-dark);
+    }
+    .entry--small {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.95rem 0;
+    }
+    section + section,
+    .journal__tags {
+        margin-top: 2.25rem;
+    }
+    .journal__tags,
+    .journal__end {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        color: var(--season-dark);
+        font-size: 0.94rem;
+    }
+    .journal__end {
+        margin-top: 2.5rem;
+        justify-content: space-between;
+    }
+    .journal :global(.home-index-section--compact) {
+        margin: 2rem 0 0;
+    }
+    @media (max-width: 48rem) {
+        .journal__columns {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+    @media (max-width: 50rem) {
+        .journal h2:lang(en) {
+            gap: 0.5rem;
+            font-size: clamp(1.125rem, 5.6vw, 1.5rem);
+        }
+    }
+    @media (max-width: 23rem) {
+        .journal h2:lang(en) {
+            gap: 0.375rem;
+        }
+        .journal h2:lang(en) a {
+            font-size: 0.8125rem;
+        }
+        .journal h2:lang(en) :global(svg) {
+            width: 1.25rem;
+        }
+    }
+</style>

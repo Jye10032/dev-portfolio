@@ -1,15 +1,18 @@
 ---
 import { getCollection } from 'astro:content';
 import { getAllTags } from '../utils/data-utils';
+import { selectionCount } from '../data/blog-selection';
+import { blogPages } from '../data/site-config';
 import IndexBar from './IndexBar.astro';
 
-type Props = { active?: 'all' | 'articles' | 'notes' };
+type Props = { active?: 'selected' | 'all' | 'articles' | 'notes' };
 
 const { active = 'all' } = Astro.props;
 const posts = await getCollection('blog', ({ data }) => !data.draft && data.lang === 'zh-CN');
 const popularTags = getAllTags(posts).slice(0, 6);
 const articles = posts.filter(({ data }) => data.type === 'article').length;
 const links = [
+    { href: blogPages['zh-CN'].href, text: '精选', count: selectionCount, current: active === 'selected' },
     { href: '/blog/', text: '全部', count: posts.length, current: active === 'all' },
     { href: '/blog/articles/', text: '长文', count: articles, current: active === 'articles' },
     { href: '/blog/notes/', text: '札记', count: posts.length - articles, current: active === 'notes' }
@@ -18,7 +21,7 @@ const links = [
 
 <IndexBar title="写作" icon="book" label="内容类型" links={links} />
 {
-    popularTags.length > 0 && (
+    active !== 'selected' && popularTags.length > 0 && (
         <nav class="topics" aria-label="热门主题">
             {popularTags.map((tag) => (
                 <a href={`/tags/${tag.id}/`}>#{tag.name}</a>

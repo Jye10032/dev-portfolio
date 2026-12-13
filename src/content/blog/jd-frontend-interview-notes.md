@@ -44,3 +44,7 @@ promise有几种状态
 流程要多久（一星期以内）
 
 还有哪些需要加强（底层框架原理，react/vue，node选择一个方向深入）
+
+---
+
+整理于 2026 年 12 月的专题 · [五场前端面试里，我记了三次 localStorage](/blog/frontend-interview-follow-ups/)

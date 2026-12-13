@@ -1,24 +1,33 @@
+---
+import { homeCopy } from '../../data/home-story';
+import type { Language } from '../../types';
+
+type Props = { lang: Language };
+const { lang } = Astro.props;
+const stats = homeCopy[lang].visitors;
+---
+
 <section class="home-index-section home-index-section--compact" aria-labelledby="visitor-stats-heading">
     <div class="home-index-section__title">
-        <h2 id="visitor-stats-heading">访客</h2>
+        <h2 id="visitor-stats-heading">{stats.title}</h2>
     </div>
     <div data-visitor-stats>
-        <p class="visitor-stats__intro">这里记录本站被阅读的次数。</p>
+        <p class="visitor-stats__intro">{stats.intro}</p>
         <dl class="visitor-stats__list" aria-live="polite">
             <div>
-                <dt>今日浏览</dt>
+                <dt>{stats.today}</dt>
                 <dd data-visitor-value="today">—</dd>
             </div>
             <div>
-                <dt>累计浏览</dt>
+                <dt>{stats.total}</dt>
                 <dd data-visitor-value="total">—</dd>
             </div>
             <div>
-                <dt>独立访客</dt>
+                <dt>{stats.visitors}</dt>
                 <dd data-visitor-value="visitors">—</dd>
             </div>
         </dl>
-        <p class="visitor-stats__status" data-visitor-status role="status">正在读取访问记录…</p>
+        <p class="visitor-stats__status" data-visitor-status data-ready={stats.ready} data-error={stats.error} role="status">{stats.loading}</p>
     </div>
 </section>
 
@@ -34,7 +43,7 @@
             const status = root.querySelector<HTMLElement>('[data-visitor-status]');
             const setValue = (name: string, value: number) => {
                 const target = root.querySelector<HTMLElement>(`[data-visitor-value="${name}"]`);
-                if (target) target.textContent = value.toLocaleString('zh-CN');
+                if (target) target.textContent = value.toLocaleString(document.documentElement.lang);
             };
 
             try {
@@ -44,9 +53,9 @@
                 setValue('today', data.today.pageviews);
                 setValue('total', data.total.pageviews);
                 setValue('visitors', data.total.visitors);
-                if (status) status.textContent = '数据来自 Umami，约每 5 分钟更新。';
+                if (status) status.textContent = status.dataset.ready!;
             } catch {
-                if (status) status.textContent = '访问记录暂时不可用。';
+                if (status) status.textContent = status.dataset.error!;
             }
         });
     }

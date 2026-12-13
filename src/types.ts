@@ -4,8 +4,13 @@ export type ImageInput = {
     caption?: string;
 };
 
+export type Language = 'zh-CN' | 'en';
+
 export type Link = {
     text: string;
+    en?: string;
+    enHref?: string;
+    sectionHref?: string;
     href: string;
 };
 

@@ -24,9 +24,9 @@ describe('seasonal homepage', () => {
             <div class="landscape" style="--winter:url('winter.webp');--spring:url('spring.webp')" data-season="summer"></div>
             <div class="season-home">
                 <button data-pick="spring"></button><button data-pick="summer"></button><button data-pick="autumn"></button><button data-pick="winter"></button>
-                <button data-view></button>
-                <button data-motion></button><button data-chime></button>
-                <button data-collapse></button>
+                <button data-view title="Show scenery only" data-back="Back to home"></button>
+                <button data-motion title="Pause animations" data-play="Play animations"></button><button data-chime></button>
+                <button data-collapse title="Collapse profile" data-expand="Expand profile"></button>
                 <div id="profile-body"></div><span class="sr-only" data-scene-status data-error="加载失败，请重试" data-keys="← → 切换四季"></span>
             </div>`;
         load();
@@ -111,5 +111,23 @@ describe('seasonal homepage', () => {
         expect(layer().hasAttribute('data-still')).toBe(true);
         document.querySelector<HTMLButtonElement>('[data-collapse]')!.click();
         expect(document.getElementById('profile-body')?.hidden).toBe(true);
+    });
+    it('uses the incoming page language for both states of the controls', () => {
+        const motion = document.querySelector<HTMLButtonElement>('[data-motion]')!;
+        const collapse = document.querySelector<HTMLButtonElement>('[data-collapse]')!;
+        motion.click();
+        expect(motion.getAttribute('aria-label')).toBe('Play animations');
+        collapse.click();
+        expect(collapse.title).toBe('Expand profile');
+        collapse.click();
+        expect(collapse.getAttribute('aria-label')).toBe('Collapse profile');
+
+        leave();
+        motion.title = '暂停动效';
+        motion.dataset.play = '播放动效';
+        load();
+        expect(motion.getAttribute('aria-label')).toBe('播放动效');
+        motion.click();
+        expect(motion.title).toBe('暂停动效');
     });
 });

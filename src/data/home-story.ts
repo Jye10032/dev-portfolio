@@ -122,17 +122,145 @@ export const HOME_RECOMMENDATION_IDS = [
     'lianjia-crawler-performance-experiment-review'
 ] as const;
 
-export const seasons = [
-    { key: 'spring', label: '春', scene: '落樱小街' },
-    { key: 'summer', label: '夏', scene: '海岛和室' },
-    { key: 'autumn', label: '秋', scene: '枫林神社' },
-    { key: 'winter', label: '冬', scene: '雪夜车站' }
-] as const;
+export const seasons = ['spring', 'summer', 'autumn', 'winter'] as const;
 
-export const welcome = {
-    loadError: '加载失败，请重试',
-    keyHint: '← → 切换四季',
-    swipeHint: '左右滑动切换四季',
-    role: '前端工程师',
-    intro: '我做 AI 面试和创作工具，也在这里分享开发过程中的技术选择和踩过的坑。'
+const zh = {
+    profile: {
+        role: '前端工程师',
+        intro: '我做 AI 面试和创作工具，也在这里分享开发过程中的技术选择和踩过的坑。',
+        about: '关于 misaka',
+        read: '阅读文章',
+        projects: '查看项目',
+        collapse: '收起名片',
+        expand: '展开名片',
+        chime: '轻敲风铃，播放铃音',
+        chooseSeason: '切换四季背景',
+        spring: { label: '春', scene: '落樱小街' },
+        summer: { label: '夏', scene: '海岛和室' },
+        autumn: { label: '秋', scene: '枫林神社' },
+        winter: { label: '冬', scene: '雪夜车站' },
+        loadError: '加载失败，请重试',
+        scroll: '向下阅读最新文章',
+        pause: '暂停动效',
+        play: '播放动效',
+        view: '只看风景',
+        keyHint: '← → 切换四季',
+        swipeHint: '左右滑动切换四季',
+        back: '返回首页'
+    },
+    journal: {
+        title: '工程手记',
+        latest: '最新写作',
+        allPosts: '全部文章',
+        edition: { 'zh-CN': '中文', en: '英文' },
+        projects: '项目',
+        allProjects: '全部项目',
+        picks: '推荐阅读',
+        tags: '热门主题',
+        tour: '终端导览',
+        about: '关于我'
+    },
+    visitors: {
+        title: '访客',
+        intro: '这里记录本站被阅读的次数。',
+        today: '今日浏览',
+        total: '累计浏览',
+        visitors: '独立访客',
+        loading: '正在读取访问记录…',
+        ready: '数据来自 Umami，约每 5 分钟更新。',
+        error: '访问记录暂时不可用。'
+    }
+};
+
+const en: typeof zh = {
+    profile: {
+        role: 'Frontend Engineer',
+        intro: 'I build AI tools for mock interviews and storytelling. Here I write about what worked and what went wrong.',
+        about: 'About misaka',
+        read: 'Writing',
+        projects: 'Projects',
+        collapse: 'Collapse profile',
+        expand: 'Expand profile',
+        chime: 'Ring the wind chime',
+        chooseSeason: 'Change the season',
+        spring: { label: 'Spring', scene: 'Cherry blossom lane' },
+        summer: { label: 'Summer', scene: 'A tatami room by the sea' },
+        autumn: { label: 'Autumn', scene: 'A shrine among the maples' },
+        winter: { label: 'Winter', scene: 'A snowy night at the station' },
+        loadError: 'Couldn’t load the scene. Please try again.',
+        scroll: 'Scroll to the latest posts',
+        pause: 'Pause animations',
+        play: 'Play animations',
+        view: 'Show scenery only',
+        keyHint: '← → Change season',
+        swipeHint: 'Swipe to change season',
+        back: 'Back to home'
+    },
+    journal: {
+        title: 'Engineering journal',
+        latest: 'Latest posts',
+        allPosts: 'All posts',
+        edition: { 'zh-CN': 'In Chinese', en: 'In English' },
+        projects: 'Projects',
+        allProjects: 'All projects',
+        picks: 'Selected posts',
+        tags: 'Popular topics',
+        tour: 'Terminal tour',
+        about: 'About me'
+    },
+    visitors: {
+        title: 'Visitors',
+        intro: 'How often people read this site.',
+        today: 'Views today',
+        total: 'Total views',
+        visitors: 'Unique visitors',
+        loading: 'Loading visitor stats…',
+        ready: 'Umami updates these counts about every 5 minutes.',
+        error: 'Visitor stats are temporarily unavailable.'
+    }
+};
+
+export const homeCopy = { 'zh-CN': zh, en };
+
+// English previews for posts without a full translation. The article keeps its original URL.
+export const englishPostPreviews: Record<string, { title: string; excerpt?: string }> = {
+    'fementor-4-knowledge-structure-governance': {
+        title: 'FEMentor (IV) · Connecting Isolated Nodes in a Knowledge Graph',
+        excerpt:
+            'Many of the 266 nodes in my first graph had no connections. I tried a synonym list, a fixed hierarchy and finally a structure based on the interviews themselves.'
+    },
+    'fementor-3-retrieval-and-knowledge-graph': {
+        title: 'FEMentor (III) · Retrieving Interview Questions with a Knowledge Graph',
+        excerpt:
+            'I turned interview reports into a searchable question bank. Here’s why I kept it for follow-ups and took general retrieval out of the live interview.'
+    },
+    'videogaga-2-cross-page-state-and-cache': {
+        title: 'VideoGaga (II) · Sharing State and Caching Across Pages',
+        excerpt:
+            'Shared state kept the app in sync while it ran. Restoring a session, loading media and coping without localStorage each needed a different caching strategy.'
+    },
+    'fementor-1-dynamic-follow-up': {
+        title: 'FEMentor (I) · From a Fixed Question List to Dynamic Follow-Ups',
+        excerpt: 'How I made each follow-up traceable to the answer that prompted it, the source of the question and the conversation so far.'
+    },
+    'javascript-callbacks-and-this': {
+        title: 'How Many Times Will map Call My Function?',
+        excerpt: 'I appended a number inside a callback. My old implementation doubled one more number than the built-in map did.'
+    },
+    'tree-traversal-order': {
+        title: 'One Tree, Two Traversal Orders',
+        excerpt: 'The third item on a menu has key 1. The third smallest key in the very same tree is 3. A pair of generators explains why.'
+    }
+};
+
+export const englishProjectTitles: Record<string, string> = {
+    fementor: 'FEMentor · Frontend Interview Practice',
+    videogaga: 'VideoGaga · AI Motion Comics'
+};
+
+export const englishTagNames: Record<string, string> = {
+    题解: 'Solutions',
+    面试: 'Interviews',
+    前端: 'Frontend',
+    算法: 'Algorithms'
 };

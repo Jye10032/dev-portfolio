@@ -1,29 +1,39 @@
 ---
 import type { Page } from 'astro';
+import type { Language } from '../types';
 import ArrowLeft from '../assets/icons/arrow-left.svg';
 import ArrowRight from '../assets/icons/arrow-right.svg';
 import IconButton from './IconButton.astro';
 
-type Props = { page: Page<unknown>; class?: string };
+type Props = { page: Page<unknown>; class?: string; lang?: Language };
 
-const { page, class: className } = Astro.props;
+const { page, lang = 'zh-CN', class: className } = Astro.props;
+const isEnglish = lang === 'en';
 const { currentPage, lastPage, url } = page;
 ---
 
-<nav class:list={['pager', className]} aria-label="分页">
+<nav class:list={['pager', className]} aria-label={isEnglish ? 'Pagination' : '分页'}>
     {
         url.prev && (
-            <IconButton class="pager__control pager__control--prev" href={url.prev} aria-label={`上一页（第 ${currentPage - 1} 页，共 ${lastPage} 页）`}>
+            <IconButton
+                class="pager__control pager__control--prev"
+                href={url.prev}
+                aria-label={isEnglish ? `Previous page (${currentPage - 1} of ${lastPage})` : `上一页（第 ${currentPage - 1} 页，共 ${lastPage} 页）`}
+            >
                 <ArrowLeft class="pager__icon" />
             </IconButton>
         )
     }
 
-    <p class="pager__position">第 {currentPage} / {lastPage} 页</p>
+    <p class="pager__position">{isEnglish ? `Page ${currentPage} of ${lastPage}` : `第 ${currentPage} / ${lastPage} 页`}</p>
 
     {
         url.next && (
-            <IconButton class="pager__control pager__control--next" href={url.next} aria-label={`下一页（第 ${currentPage + 1} 页，共 ${lastPage} 页）`}>
+            <IconButton
+                class="pager__control pager__control--next"
+                href={url.next}
+                aria-label={isEnglish ? `Next page (${currentPage + 1} of ${lastPage})` : `下一页（第 ${currentPage + 1} 页，共 ${lastPage} 页）`}
+            >
                 <ArrowRight class="pager__icon" />
             </IconButton>
         )

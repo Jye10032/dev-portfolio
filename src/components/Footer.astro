@@ -1,6 +1,10 @@
 ---
-import siteConfig from '../data/site-config';
+import siteConfig, { homePages } from '../data/site-config';
+import type { Language } from '../types';
 
+type Props = { lang: Language };
+const { lang } = Astro.props;
+const isEnglish = lang === 'en';
 const navLinks = siteConfig.footerNavLinks ?? [];
 const socialLinks = siteConfig.socialLinks ?? [];
 const year = new Date().getFullYear();
@@ -11,10 +15,10 @@ const isExternal = (href: string) => /^https?:\/\//i.test(href);
 <footer class="site-footer mx-auto w-full max-w-3xl">
     {
         navLinks.length > 0 && (
-            <nav class="site-footer__nav" lang="zh-CN" aria-label="页脚导航">
+            <nav class="site-footer__nav" aria-label={isEnglish ? 'Footer navigation' : '页脚导航'}>
                 {navLinks.map((link) => (
                     <a class="site-footer__nav-link" href={link.href}>
-                        {link.text}
+                        {isEnglish ? (link.en ?? link.text) : link.text}
                     </a>
                 ))}
             </nav>
@@ -39,7 +43,8 @@ const isExternal = (href: string) => /^https?:\/\//i.test(href);
             )
         }
         <p class="site-footer__legal">
-            &copy; {year} <a href="/">{siteConfig.title}</a>。持续更新中。
+            &copy; {year}
+            <a href={homePages[lang].href}>{siteConfig.title}</a>{isEnglish ? '. Updated regularly.' : '。持续更新中。'}
         </p>
     </div>
 </footer>

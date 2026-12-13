@@ -37,3 +37,7 @@ const instance = new Bound(secondArg);
 此时显式绑定的 `context` 应被忽略，新对象要继承原函数的 `prototype`。因此判断 `this instanceof bound`、维护原型链和返回构造函数显式返回的对象，才是这道题真正困难的部分。
 
 这类手写题的价值不是替代原生 API，而是用测试反推语言契约：普通调用、异常、基本类型和 `new`，每一种调用方式都在约束实现。
+
+---
+
+整理于 2026 年 12 月的专题 · [给 map 的回调传一个 this，它会执行几次？](/blog/javascript-callbacks-and-this/)

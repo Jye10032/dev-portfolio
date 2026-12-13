@@ -1,4 +1,9 @@
-<button class="wind-chime" type="button" data-chime title="轻敲风铃" aria-label="轻敲风铃，播放铃音">
+---
+type Props = { label: string };
+const { label } = Astro.props;
+---
+
+<button class="wind-chime" type="button" data-chime title={label} aria-label={label}>
     <svg aria-hidden="true" viewBox="0 0 40 118" shape-rendering="crispEdges">
         <path fill="var(--cord)" d="M19 0h2v34h-2zM16 32h8v5h-8z"></path>
         <path fill="var(--red)" d="M18 32h4v4h-4z"></path>

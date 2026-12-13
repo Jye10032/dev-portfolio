@@ -2,56 +2,73 @@
 import ProfileImage from '../ProfileImage.astro';
 import PixelIcon from '../scenery/PixelIcon.astro';
 import WindChime from '../scenery/WindChime.astro';
-import { seasons, welcome } from '../../data/home-story';
+import { homeCopy, seasons } from '../../data/home-story';
+import { blogPages } from '../../data/site-config';
+import type { Language } from '../../types';
 import '../../styles/season-home.css';
+
+type Props = { lang: Language };
+const { lang } = Astro.props;
+const { profile } = homeCopy[lang];
 ---
 
 <div class="season-home">
-    <WindChime />
+    <WindChime label={profile.chime} />
     <section class="profile pixel-frame" aria-labelledby="home-title">
         <div class="profile__bar">
             <span><PixelIcon name="terminal" size={19} /> about_me.txt</span>
-            <button type="button" data-collapse aria-label="收起名片" aria-expanded="true" aria-controls="profile-body" title="收起名片"
-                ><PixelIcon name="minus" size={15} /></button
+            <button
+                type="button"
+                data-collapse
+                data-expand={profile.expand}
+                aria-label={profile.collapse}
+                aria-expanded="true"
+                aria-controls="profile-body"
+                title={profile.collapse}
             >
+                <PixelIcon name="minus" size={15} />
+            </button>
         </div>
         <div class="profile__body" id="profile-body">
             <div class="profile__intro">
-                <a href="/about/" class="portrait" aria-label="关于 misaka"><ProfileImage size={96} /></a>
+                <a href="/about/" class="portrait" aria-label={profile.about}><ProfileImage size={96} {lang} /></a>
                 <div>
                     <h1 id="home-title">Hi, I'm <strong>misaka</strong><span>.</span></h1>
-                    <p class="profile__job">{welcome.role} <PixelIcon name="heart" size={17} /></p>
+                    <p class="profile__job">{profile.role} <PixelIcon name="heart" size={17} /></p>
                 </div>
             </div>
-            <p class="profile__copy">{welcome.intro}</p>
+            <p class="profile__copy">{profile.intro}</p>
             <div class="profile__links">
-                <a href="/blog/" class="pixel-link pixel-link--primary"><PixelIcon name="book" size={21} />阅读文章</a>
-                <a href="/projects/" class="pixel-link"><PixelIcon name="folder" size={22} />查看项目</a>
+                <a href={blogPages[lang].href} class="pixel-link pixel-link--primary"><PixelIcon name="book" size={21} />{profile.read}</a>
+                <a href="/projects/" class="pixel-link"><PixelIcon name="folder" size={22} />{profile.projects}</a>
             </div>
         </div>
     </section>
     <div class="scenic-tools">
-        <div class="season-picker pixel-frame" role="group" aria-label="切换四季背景">
+        <div class="season-picker pixel-frame" role="group" aria-label={profile.chooseSeason}>
             {
-                seasons.map(({ key, label, scene }) => (
-                    <button data-pick={key} type="button" aria-label={`${label} · ${scene}`} title={scene} aria-pressed={key === 'summer'}>
-                        <PixelIcon name={key} size={24} />
-                        {label}
-                    </button>
-                ))
+                seasons.map((key) => {
+                    const { label, scene } = profile[key];
+                    return (
+                        <button data-pick={key} type="button" aria-label={`${label} · ${scene}`} title={scene} aria-pressed={key === 'summer'}>
+                            <PixelIcon name={key} size={24} />
+                            {label}
+                        </button>
+                    );
+                })
             }
         </div>
-        <a href="#journal" class="to-journal" aria-label="向下阅读最新文章"><PixelIcon name="chevron" size={24} /></a>
+        <a href="#journal" class="to-journal" aria-label={profile.scroll}><PixelIcon name="chevron" size={24} /></a>
         <div class="display-tools">
-            <button type="button" class="pixel-frame" data-motion aria-label="暂停动效" title="暂停动效"
-                ><span><PixelIcon name="pause" size={16} /></span><span><PixelIcon name="play" size={16} /></span></button
-            >
-            <button type="button" class="pixel-frame" data-view aria-label="只看风景" title="只看风景"
-                ><span><PixelIcon name="expand" size={20} /></span><span><PixelIcon name="restore" size={20} /></span></button
-            >
+            <button type="button" class="pixel-frame" data-motion data-play={profile.play} aria-label={profile.pause} title={profile.pause}>
+                <span><PixelIcon name="pause" size={16} /></span><span><PixelIcon name="play" size={16} /></span>
+            </button>
+            <button type="button" class="pixel-frame" data-view data-back={profile.back} aria-label={profile.view} title={profile.view}>
+                <span><PixelIcon name="expand" size={20} /></span><span><PixelIcon name="restore" size={20} /></span>
+            </button>
         </div>
     </div>
-    <p class="sr-only" role="status" data-scene-status data-error={welcome.loadError} data-keys={welcome.keyHint} data-swipe={welcome.swipeHint}></p>
+    <p class="sr-only" role="status" data-scene-status data-error={profile.loadError} data-keys={profile.keyHint} data-swipe={profile.swipeHint}></p>
 </div>
 <script>
     import '../../scripts/season-home';

@@ -1,6 +1,7 @@
 ---
 import type { Page } from 'astro';
 import type { CollectionEntry } from 'astro:content';
+import type { Language } from '../types';
 import Pagination from './Pagination.astro';
 import PostPreview from './PostPreview.astro';
 
@@ -9,9 +10,9 @@ import PostPreview from './PostPreview.astro';
  * /blog/notes, /tags/<tag>). Pages supply their own heading via the
  * `header` slot and differ only in how they select posts.
  */
-type Props = { page: Page<CollectionEntry<'blog'>>; emptyText?: string };
+type Props = { page: Page<CollectionEntry<'blog'>>; emptyText?: string; lang?: Language };
 
-const { page, emptyText = '这里还没有内容。' } = Astro.props;
+const { page, lang = 'zh-CN', emptyText = lang === 'en' ? 'No posts yet.' : '这里还没有内容。' } = Astro.props;
 const posts = page.data;
 ---
 
@@ -31,7 +32,7 @@ const posts = page.data;
     )
 }
 
-{page.lastPage > 1 && <Pagination page={page} class="post-archive__pager" />}
+{page.lastPage > 1 && <Pagination {lang} {page} class="post-archive__pager" />}
 
 <style>
     .post-archive {

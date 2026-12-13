@@ -30,3 +30,7 @@ react和原生js的区别 dom方面有了解吗
 反问：
 加强的地方
 多看书学基础，框架的问题可以上网找，但是要弄懂基础原理才能找到问题
+
+---
+
+整理于 2026 年 12 月的专题 · [五场前端面试里，我记了三次 localStorage](/blog/frontend-interview-follow-ups/)

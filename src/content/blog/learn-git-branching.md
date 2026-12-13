@@ -1,6 +1,7 @@
 ---
 title: "git游戏"
 publishDate: "2024-05-04 22:05:17"
+updatedDate: '2026-12-13'
 type: article
 draft: false
 tags: ["Git", "工具"]
@@ -185,7 +186,7 @@ git branch -f main c6
 
 "
 
-总结：git reset 相当于在本地回退到某个commit 版本，但是对别人没有影响，git reset相当于更新了一个包括修改的版本。
+这关里，`git reset c1` 把当前分支移回 c1。`git revert c2` 则在 pushed 分支上追加一条提交，抵消 c2 的修改，原来的 c2 还在历史里。
 
 ![git游戏配图8](../../assets/images/blog/learn-git-branching/learn-git-branching-08.png)
 
@@ -198,3 +199,5 @@ git revert c2
 ```
 
 ## 调整提交顺序：
+
+在练习分支上，假设最近三条提交按时间从早到晚是 A、B、C，三次修改互不依赖，A 之前还有一次提交。运行 `git rebase -i HEAD~3`，保留每行开头的 `pick`，把 B 那一整行移到 A 前面。保存后，Git 就会按 B、A、C 的顺序重新应用这些修改。用 `git log --oneline -3` 查看时，最新的在上面，读到的顺序会是 C、A、B。

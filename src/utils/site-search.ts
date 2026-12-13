@@ -1,4 +1,7 @@
+import type { Language } from '../types';
+
 export type SearchEntry = {
+    lang?: Language;
     title: string;
     href: string;
     kind: '项目' | '长文' | '札记' | '专辑' | '页面';

@@ -33,3 +33,7 @@ Array.prototype.myMap = function (callback, thisArg) {
 另外，原生 `flat` 接受展开深度，而不是永远递归到底。实现时可以把 `depth` 随递归递减，只有当 `depth > 0` 且当前值仍是数组时才继续展开。
 
 把三道题放在一起看，会发现“能跑示例”与“符合 API 语义”之间隔着一组边界测试：空输入、稀疏数组、回调上下文和可配置深度。题解应该把这些测试写在实现之前。
+
+---
+
+整理于 2026 年 12 月的专题 · [给 map 的回调传一个 this，它会执行几次？](/blog/javascript-callbacks-and-this/)

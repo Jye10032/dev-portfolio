@@ -1,0 +1,35 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import { type CollectionEntry, getCollection } from 'astro:content';
+import IndexBar from '../../../components/IndexBar.astro';
+import PostArchive from '../../../components/PostArchive.astro';
+import siteConfig, { blogPages } from '../../../data/site-config';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { sortItemsByDateDesc } from '../../../utils/data-utils';
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+    const posts = (await getCollection('blog', ({ data }) => !data.draft && data.lang === 'en')).sort(sortItemsByDateDesc);
+    return paginate(posts, { pageSize: siteConfig.postsPerPage ?? 8 });
+}
+
+type Props = { page: Page<CollectionEntry<'blog'>> };
+const { page } = Astro.props;
+---
+
+<BaseLayout
+    lang="en"
+    title="Blog"
+    description="Frontend engineering, AI and project retrospectives in English."
+    alternate={blogPages['zh-CN']}
+    alternates={page.currentPage === 1 ? Object.values(blogPages) : undefined}
+>
+    <PostArchive {page} lang="en">
+        <IndexBar
+            slot="header"
+            title="Blog"
+            icon="book"
+            label="English posts"
+            links={[{ href: blogPages.en.href, text: 'All posts', count: page.total, current: page.currentPage === 1 }]}
+        />
+    </PostArchive>
+</BaseLayout>

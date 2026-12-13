@@ -1,8 +1,11 @@
 ---
 import PixelIcon from './scenery/PixelIcon.astro';
+
+type Props = { label: string };
+const { label } = Astro.props;
 ---
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="切换配色模式" title="切换配色模式">
+<button class="theme-toggle" type="button" data-theme-toggle aria-label={label} title={label}>
     <span class="moon"><PixelIcon name="moon" size={22} /></span>
     <span class="sun"><PixelIcon name="summer" size={26} /></span>
 </button>

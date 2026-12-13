@@ -1,6 +1,16 @@
 import avatar from '../assets/images/avatar-misaka-pixel.webp';
 import type { SiteConfig } from '../types';
 
+export const homePages = {
+    'zh-CN': { lang: 'zh-CN', href: '/', text: '首页' },
+    en: { lang: 'en', href: '/en/', text: 'Home' }
+} as const;
+
+export const blogPages = {
+    'zh-CN': { lang: 'zh-CN', href: '/blog/selected/' },
+    en: { lang: 'en', href: '/en/blog/' }
+} as const;
+
 const siteConfig: SiteConfig = {
     website: 'https://misaka.design',
     avatar: {
@@ -14,22 +24,29 @@ const siteConfig: SiteConfig = {
     headerNavLinks: [
         {
             text: '写作',
-            href: '/blog/'
+            en: 'Blog',
+            href: blogPages['zh-CN'].href,
+            sectionHref: '/blog/',
+            enHref: blogPages.en.href
         },
         {
             text: '项目',
+            en: 'Projects',
             href: '/projects/'
         },
         {
             text: '专辑',
+            en: 'Albums',
             href: '/albums/'
         },
         {
             text: '时间线',
+            en: 'Timeline',
             href: '/timeline/'
         },
         {
             text: '便利贴墙',
+            en: 'Wall',
             href: '/wall/'
         }
     ],
@@ -38,18 +55,22 @@ const siteConfig: SiteConfig = {
     footerNavLinks: [
         {
             text: '关于',
+            en: 'About',
             href: '/about/'
         },
         {
             text: '主题',
+            en: 'Topics',
             href: '/tags/'
         },
         {
             text: '联系我',
+            en: 'Contact',
             href: '/contact/'
         },
         {
             text: '圣诞树',
+            en: 'Christmas Tree',
             href: '/christmas/'
         }
     ],

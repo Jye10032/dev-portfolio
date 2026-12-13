@@ -3,7 +3,7 @@ import type { GetStaticPathsOptions, Page } from 'astro';
 import { type CollectionEntry, getCollection } from 'astro:content';
 import BlogHeader from '../../../components/BlogHeader.astro';
 import PostArchive from '../../../components/PostArchive.astro';
-import siteConfig from '../../../data/site-config';
+import siteConfig, { blogPages } from '../../../data/site-config';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getPostsByType, sortItemsByDateDesc } from '../../../utils/data-utils';
 
@@ -17,7 +17,7 @@ type Props = { page: Page<CollectionEntry<'blog'>> };
 const { page } = Astro.props;
 ---
 
-<BaseLayout title="写作 - 札记" description="所有札记">
+<BaseLayout alternate={blogPages.en} title="写作 - 札记" description="所有札记">
     <PostArchive {page} emptyText="还没有札记。">
         <BlogHeader slot="header" active="notes" />
     </PostArchive>

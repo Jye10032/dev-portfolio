@@ -19,7 +19,7 @@ npm test
 
 | 模块   | 内容目录                | 路由               | Skill                            |
 | ------ | ----------------------- | ------------------ | -------------------------------- |
-| 写作   | `src/content/blog/`     | `/blog/<slug>`     | —                                |
+| 写作   | `src/content/blog/`     | `/blog/<slug>`     | `.claude/skills/blog-post/`       |
 | 专辑   | `src/content/albums/`   | `/albums/<slug>`   | `.claude/skills/album-curation/` |
 | 项目   | `src/content/projects/` | `/projects/<slug>` | —                                |
 | 独立页 | `src/content/pages/`    | `/<slug>`          | —                                |
@@ -29,6 +29,12 @@ npm test
 导航栏的放大镜或 `⌘ K` / `Ctrl K` 可以打开站内搜索。构建时，`src/pages/search.json.ts` 将已发布的文章、项目、专辑和独立页整理到 `/search.json`。首次打开搜索时才下载索引，关键词匹配在浏览器内完成。用空格组合多个关键词可以缩小结果范围。
 
 `AGENTS.md` 是模块索引，各模块的写作规范在对应 skill 里。
+
+### 写作精选和英文版
+
+中文「写作」先到 `/blog/selected/`，分组与阅读顺序由 `src/data/blog-selection.ts` 中的公开 slug 决定。`/blog/`、主题页和 RSS 继续收录所有已发布的中文文章。合并旧笔记时，新专题与原文互相链接，保留原文地址和发布时间。
+
+英文目录 `/en/blog/` 只列完整英文稿。两种语言各用一个文件，共用 `translationKey`。英文稿设 `lang: en` 和 `publicSlug: <中文公开 slug>`，生成 `/en/blog/<slug>/`。系列文章两版保持相同的 `series.id` 和 `series.order`。配对后首页、精选和正文会自动链接译文，可以删掉 `src/data/home-story.ts` 中对应的英文预览。
 
 ### 项目在线演示
 

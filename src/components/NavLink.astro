@@ -1,16 +1,16 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 
-type Props = HTMLAttributes<'a'>;
+type Props = HTMLAttributes<'a'> & { sectionHref?: string };
 
-const { href, class: className, ...rest } = Astro.props;
+const { href, sectionHref, class: className, ...rest } = Astro.props;
 
 /** Trailing slashes differ between dev and build output, so normalise both sides. */
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const linkPath = String(href ?? '').replace(/\/+$/, '') || '/';
 const isCurrent = linkPath === currentPath;
-const sectionPath = currentPath.replace(/^\/en\/blog(?=\/|$)/, '/blog');
-const inSection = !['/', '/en'].includes(linkPath) && sectionPath.startsWith(`${linkPath}/`);
+const sectionPath = sectionHref?.replace(/\/+$/, '') ?? linkPath;
+const inSection = !['/', '/en'].includes(sectionPath) && (currentPath === sectionPath || currentPath.startsWith(`${sectionPath}/`));
 ---
 
 <a class:list={['nav-link', className]} href={href} aria-current={isCurrent ? 'page' : inSection ? 'location' : undefined} {...rest}>

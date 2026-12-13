@@ -38,3 +38,7 @@ socketio断线重连怎么实现的
 反问：
 
 前端工作内容：主要是游戏内部的后台管理页面
+
+---
+
+整理于 2026 年 12 月的专题 · [五场前端面试里，我记了三次 localStorage](/blog/frontend-interview-follow-ups/)

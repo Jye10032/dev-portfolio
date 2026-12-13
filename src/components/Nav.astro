@@ -1,38 +1,65 @@
 ---
-import siteConfig from '../data/site-config';
+import siteConfig, { homePages } from '../data/site-config';
+import type { Language, Link } from '../types';
 import NavLink from './NavLink.astro';
 import ProfileImage from './ProfileImage.astro';
 import SiteSearch from './SiteSearch.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-const isEnglish = Astro.url.pathname.startsWith('/en/');
-const links = [{ text: '首页', href: '/' }, ...(siteConfig.headerNavLinks ?? [])];
+type Props = { lang: Language; alternate?: { lang: Language; href: string } };
+const { lang, alternate } = Astro.props;
+const isEnglish = lang === 'en';
+const home = homePages[lang];
+const links: Link[] = [home, ...(siteConfig.headerNavLinks ?? [])];
+const switchLabel = alternate?.lang === 'en' ? 'Switch to English' : '切换至中文';
 ---
 
-<nav class="site-nav" aria-label="主导航">
+<nav class="site-nav" aria-label={isEnglish ? 'Main navigation' : '主导航'}>
     <div class="site-nav__inner">
-        <a class="site-nav__identity" href="/" aria-label={`${siteConfig.title} 首页`}>
-            <ProfileImage size={36} />{siteConfig.title}
+        <a class="site-nav__identity" href={home.href} aria-label={`${siteConfig.title} ${home.text}`}>
+            <ProfileImage size={36} {lang} />{siteConfig.title}
         </a>
-        <ul class="site-nav__links" lang="zh-CN">
+        <ul class="site-nav__links">
             {
-                links.map(({ text, href }) => (
+                links.map(({ text, en, href, enHref, sectionHref }) => (
                     <li>
-                        <NavLink href={href}>{text}</NavLink>
+                        <NavLink href={isEnglish ? (enHref ?? href) : href} sectionHref={isEnglish && enHref ? undefined : sectionHref}>
+                            {isEnglish ? (en ?? text) : text}
+                        </NavLink>
                     </li>
                 ))
             }
         </ul>
         <div class="site-nav__actions">
             <SiteSearch {isEnglish} />
-            <a href="https://github.com/Jye10032" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页" title="GitHub">
+            {
+                alternate && (
+                    <a
+                        class="site-nav__language"
+                        href={alternate.href}
+                        lang={alternate.lang}
+                        hreflang={alternate.lang}
+                        aria-label={switchLabel}
+                        title={switchLabel}
+                    >
+                        <span>{alternate.lang === 'en' ? 'EN' : 'CN'}</span>
+                    </a>
+                )
+            }
+            <a
+                href="https://github.com/Jye10032"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={isEnglish ? 'GitHub profile' : 'GitHub 个人主页'}
+                title="GitHub"
+            >
                 <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">
                     <path
                         d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.14c-3.22.7-3.9-1.36-3.9-1.36-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.37.96.1-.75.4-1.26.74-1.55-2.57-.29-5.27-1.29-5.27-5.72 0-1.27.45-2.3 1.19-3.11-.12-.29-.51-1.47.11-3.07 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.17-1.18 3.17-1.18.63 1.6.24 2.78.12 3.07.74.81 1.18 1.84 1.18 3.11 0 4.44-2.71 5.42-5.29 5.71.42.36.79 1.06.79 2.14v3.16c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .8Z"
                     ></path>
                 </svg>
             </a>
-            <ThemeToggle />
+            <ThemeToggle label={isEnglish ? 'Toggle color theme' : '切换配色模式'} />
         </div>
     </div>
 </nav>
@@ -62,6 +89,7 @@ const links = [{ text: '首页', href: '/' }, ...(siteConfig.headerNavLinks ?? [
     }
     .site-nav__identity {
         width: fit-content;
+        white-space: nowrap;
         gap: 0.65rem;
         font: 1.25rem/1 var(--pixel-nav);
         letter-spacing: 0.04em;
@@ -110,8 +138,20 @@ const links = [{ text: '首页', href: '/' }, ...(siteConfig.headerNavLinks ?? [
         height: 2.6rem;
         justify-content: center;
     }
-    .site-nav__actions a:hover {
+    .site-nav__actions a:is(:hover, :focus-visible) {
         color: var(--sunlight);
+    }
+    .site-nav__language {
+        text-decoration: none;
+    }
+    .site-nav__language span {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 1.75rem;
+        border: 2px solid currentColor;
+        border-radius: 3px;
+        font: 0.875rem/1 var(--pixel-nav);
     }
     @media (56rem < width <= 64rem) {
         .site-nav__links {

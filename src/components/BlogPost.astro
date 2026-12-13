@@ -95,8 +95,13 @@ const alternates = translation
                     {
                         translation && (
                             <nav class="post-language-switch" aria-label={isEnglish ? 'Language' : '语言'}>
-                                <a href={getPostHref(translation)} lang={translation.data.lang} hreflang={translation.data.lang}>
-                                    {translation.data.lang === 'en' ? 'EN' : '中文'}
+                                <a
+                                    href={getPostHref(translation)}
+                                    lang={translation.data.lang}
+                                    hreflang={translation.data.lang}
+                                    aria-label={translation.data.lang === 'en' ? 'Switch to English' : '切换至中文'}
+                                >
+                                    {translation.data.lang === 'en' ? 'EN' : 'CN'}
                                 </a>
                             </nav>
                         )
@@ -240,8 +245,15 @@ const alternates = translation
     }
 
     .post-content {
+        overflow-wrap: anywhere;
         font-family: var(--font-serif);
         font-weight: 400;
+    }
+
+    @media (max-width: 30rem) {
+        .post-content :global(:is(td, th)) {
+            padding-inline: 0.3rem;
+        }
     }
 
     .post-content :global(:is(h1, h2, h3, h4, h5, h6)) {

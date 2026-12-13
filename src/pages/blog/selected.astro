@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import BlogHeader from '../../components/BlogHeader.astro';
+import { getBlogSelection } from '../../data/blog-selection';
+import { blogPages } from '../../data/site-config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const sections = getBlogSelection(await getCollection('blog'));
+---
+
+<BaseLayout
+    title="写作精选"
+    description="从五场前端面试到模拟面试系统，项目复盘、编程练习和阅读随笔。"
+    alternate={blogPages.en}
+    alternates={Object.values(blogPages)}
+>
+    <BlogHeader active="selected" />
+    <nav class="chapters" aria-label="精选分组">
+        {
+            sections.map(({ id, title }) => (
+                <a href={`#${id}`} data-astro-reload>
+                    {title}
+                </a>
+            ))
+        }
+    </nav>
+    {
+        sections.map(({ id, title, entries }) => (
+            <section id={id} aria-labelledby={`title-${id}`}>
+                <h2 id={`title-${id}`}>{title}</h2>
+                <ol>
+                    {entries.map((entry) => (
+                        <li>
+                            <div class="heading">
+                                <h3>
+                                    <a href={entry.href}>{entry.title}</a>
+                                </h3>
+                                {entry.translation && (
+                                    <a
+                                        class="edition"
+                                        lang="en"
+                                        hreflang="en"
+                                        href={entry.translation.href}
+                                        aria-label={`Read in English · ${entry.translation.title}`}
+                                    >
+                                        EN
+                                    </a>
+                                )}
+                            </div>
+                            {entry.excerpt && <p>{entry.excerpt}</p>}
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        ))
+    }
+    <a class="archive" href="/blog/">按时间浏览全部文章 →</a>
+</BaseLayout>
+
+<style>
+    .chapters {
+        display: flex;
+        gap: 0.25rem 1.5rem;
+        flex-wrap: wrap;
+        font-size: 0.95rem;
+        padding-block: 0.75rem;
+        border-bottom: 1px solid var(--paper-line);
+    }
+    .chapters a,
+    .edition,
+    h2,
+    .archive {
+        color: var(--season-dark);
+    }
+    .chapters a {
+        padding-block: 0.4rem;
+    }
+    section {
+        padding-top: clamp(1.4rem, 4vw, 2.25rem);
+    }
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font: 1.45rem/1.35 var(--pixel);
+    }
+    h2::after {
+        content: '';
+        height: 1px;
+        background: var(--paper-line);
+        flex: 1;
+    }
+    ol {
+        list-style: none;
+    }
+    li {
+        padding-block: 1.1rem;
+    }
+    li + li {
+        border-top: 1px dashed var(--paper-line);
+    }
+    .heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+    h3 {
+        font-size: clamp(1.05rem, 2vw, 1.2rem);
+        font-weight: 600;
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+    h3 a {
+        text-decoration: none;
+    }
+    h3 a:is(:hover, :focus-visible) {
+        color: var(--season-dark);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    .edition {
+        flex: none;
+        font: 1.1rem/1 var(--pixel);
+        padding: 0.35rem 0.5rem;
+        border: 1px solid var(--paper-line);
+        text-decoration: none;
+    }
+    .edition:is(:hover, :focus-visible) {
+        background: var(--season-soft);
+        border-color: currentColor;
+    }
+    p {
+        margin-top: 0.35rem;
+        font-size: 0.94rem;
+        line-height: 1.8;
+        text-wrap: pretty;
+        color: var(--accent-muted);
+    }
+    .archive {
+        display: block;
+        border-top: 1px solid var(--paper-line);
+        padding-top: 1.25rem;
+        text-align: right;
+    }
+    @media (max-width: 32rem) {
+        .chapters {
+            justify-content: space-between;
+            gap: 0.3rem;
+            font-size: 0.85rem;
+            padding-block: 0.5rem;
+        }
+    }
+</style>

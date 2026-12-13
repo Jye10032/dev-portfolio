@@ -1,7 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import siteConfig from '../data/site-config';
-import type { ImageInput } from '../types';
+import type { ImageInput, Language } from '../types';
 
 import '../styles/global.css';
 
@@ -10,7 +10,7 @@ export type Props = {
     description?: string;
     image?: ImageInput | undefined;
     pageType?: 'website' | 'article';
-    alternates?: Array<{ lang: 'zh-CN' | 'en'; href: string }>;
+    alternates?: Array<{ lang: Language; href: string }>;
 };
 
 const { title: pageTitle, description = '', image: pageImage, pageType = 'website', alternates = [] } = Astro.props;

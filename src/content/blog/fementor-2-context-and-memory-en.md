@@ -5,13 +5,14 @@ series:
     id: fementor
     order: 2
 publishDate: '2026-03-17'
+updatedDate: '2026-12-13'
 type: article
 draft: false
 lang: en
 publicSlug: 'fementor-2-context-and-memory'
 translationKey: 'fementor-2-context-and-memory'
 tags: ['FEMentor', 'Context Engineering', 'Long-Term Memory']
-excerpt: 'Earlier answers cannot stay in the prompt forever, but discarding them outright makes the interviewer forget what it has already learned. FEMentor separates in-session context from memory that persists across interviews.'
+excerpt: "FEMentor keeps about 2,200 characters of recent answers and up to 900 characters of summary. An interrupted file upload shows which details need to survive."
 readingTime: 7
 ---
 
@@ -21,18 +22,20 @@ FEMentor addresses this by separating short-term context from long-term memory.
 
 ## Recent Turns and Earlier Summaries
 
-`buildInterviewContextWindow` reads the current interview's answers in reverse chronological order. Within a character budget, recent turns retain the original question, answer, score, and weaknesses. Earlier turns that exceed the budget move into `overflowTurns` and are compressed into this structure:
+`buildInterviewContextWindow` reads the current interview's answers in reverse chronological order. Within a character budget, recent turns retain the original question, answer, score, and weaknesses. Earlier turns that exceed the budget move into `overflowTurns` for summarization.
+
+Consider a teaching example about a file upload that breaks halfway through. The candidate adds, “When I reconnect, I ask the server which chunks it received and send only the missing ones.” They haven’t explained how to check the assembled file. A summary could look like this.
 
 ```json
 {
-  "summary": "Summary of earlier interview history",
-  "open_points": ["Questions that still need to be addressed"]
+  "summary": "Resumes an upload by checking received chunks and sending only missing ones.",
+  "open_points": ["How do you verify the integrity of the assembled file?"]
 }
 ```
 
 The current implementation allocates approximately 2,200 characters to recent original turns and caps the summary at roughly 900 characters. The final context combines the earlier summary with the recent verbatim history.
 
-This is not lossless compression. It deliberately gives up word-for-word reproduction in favor of information that later scoring and follow-up questions still need. `open_points` also prevents a summary from recording only what has already happened while forgetting what remains unresolved.
+A summary that says only “discussed chunked uploads” could lead to another question about resuming the transfer. Keeping `open_points` lets the interviewer see exactly which part still needs an answer.
 
 ## Context Must Survive LLM Failures
 
@@ -51,9 +54,3 @@ Short-term context supports the interview in progress. Long-term memory is disti
 - `recommended_focus`: priorities for the next stage of practice.
 
 The structured result drives retrospectives and future practice. A Markdown memory file serves only as a supplementary log, not as the sole source of truth.
-
-## Memory Is First a Lifecycle Design Problem
-
-I ultimately decided that "remember every conversation" was the wrong goal. The current session needs fidelity, older turns need compression, and information carried across sessions needs stability. These three categories have different lifecycles.
-
-The value of a memory system does not come from retaining the most text. It comes from knowing which information remains useful at which point in time, and how much capability the system can preserve when the model fails.

@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
+import { blogSelection, getBlogSelection, selectionCount } from '../src/data/blog-selection';
 import {
     findPostTranslation,
     getHomepageFocusAreas,
@@ -54,6 +55,27 @@ describe('localized blog helpers', () => {
     it('only pairs published posts with the same translation key', () => {
         expect(findPostTranslation(chinese, [chinese, english, unrelated])?.id).toBe('agent-workflow-en');
         expect(findPostTranslation(unrelated, [chinese, english])).toBeUndefined();
+    });
+});
+
+describe('blog selection', () => {
+    const slugs = blogSelection.flatMap((section) => section.slugs);
+    const originals = slugs.map((slug) => post(slug + '-source', '2026-01-01', 'article', [], 'zh-CN', slug, slug));
+    const translation = post('english', '2026-01-01', 'article', [], 'en', slugs[0], slugs[0]);
+
+    it('uses public slugs and editorial order, listing each translation beside its source', () => {
+        const entries = getBlogSelection([translation, ...originals].reverse()).flatMap((section) => section.entries);
+        expect(entries).toHaveLength(selectionCount);
+        expect(entries.map((entry) => entry.href)).toEqual(slugs.map((slug) => `/blog/${slug}/`));
+        expect(entries.filter((entry) => entry.translation).map((entry) => entry.translation?.href)).toEqual([`/en/blog/${slugs[0]}/`]);
+    });
+
+    it('hides draft translations and rejects missing or unpublished originals', () => {
+        const draft = { ...translation, data: { ...translation.data, draft: true } };
+        expect(getBlogSelection([draft, ...originals])[0].entries[0].translation).toBeUndefined();
+        expect(() => getBlogSelection([translation, ...originals.slice(1)])).toThrow(slugs[0]);
+        const draftSource = { ...originals[0], data: { ...originals[0].data, draft: true } };
+        expect(() => getBlogSelection([draftSource, ...originals.slice(1)])).toThrow(slugs[0]);
     });
 });
 

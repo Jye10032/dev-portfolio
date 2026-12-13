@@ -89,12 +89,17 @@ const title = isEnglish ? 'Search this site' : '站内搜索';
                 else if (!count) status.textContent = english ? 'No results. Try a shorter keyword.' : '没找到相关内容，试试更短的关键词。';
                 else status.textContent = english ? `${count} result${count === 1 ? '' : 's'}` : `找到 ${count} 条结果`;
                 list.replaceChildren(
-                    ...matches.map(({ href, title, kind }, i) => {
+                    ...matches.map(({ href, title, kind, lang }, i) => {
                         const item = document.createElement('a');
                         const label = document.createElement('span');
                         label.textContent = english ? kinds[kind] : kind;
                         const text = document.createElement('span');
                         text.textContent = title;
+                        if (lang) {
+                            label.textContent += lang === 'en' ? ' · EN' : ' · CN';
+                            text.lang = lang;
+                            item.hreflang = lang;
+                        }
                         item.append(label, text);
                         item.id = 'search-result-' + i;
                         item.href = href;

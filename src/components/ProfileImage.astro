@@ -1,9 +1,11 @@
 ---
 import siteConfig from '../data/site-config';
+import type { Language } from '../types';
 
-type Props = { size: number };
-const { size } = Astro.props;
+type Props = { size: number; lang: Language };
+const { size, lang } = Astro.props;
 const { avatar } = siteConfig;
+const alt = lang === 'en' ? 'Pixel portrait of misaka with chestnut hair and black goggles resting on the forehead' : avatar?.alt;
 ---
 
-{avatar && <img src={typeof avatar.src === 'string' ? avatar.src : avatar.src.src} width={size} height={size} alt={avatar.alt ?? ''} />}
+{avatar && <img src={typeof avatar.src === 'string' ? avatar.src : avatar.src.src} width={size} height={size} alt={alt ?? ''} />}
