@@ -1,5 +1,6 @@
 import avatar from '../assets/images/avatar-misaka-pixel.webp';
 import type { SiteConfig } from '../types';
+import { portfolioLabels } from './portfolio';
 
 export const homePages = {
     'zh-CN': { lang: 'zh-CN', href: '/', text: '首页' },
@@ -9,6 +10,11 @@ export const homePages = {
 export const blogPages = {
     'zh-CN': { lang: 'zh-CN', href: '/blog/selected/' },
     en: { lang: 'en', href: '/en/blog/' }
+} as const;
+
+export const projectPages = {
+    'zh-CN': { lang: 'zh-CN', href: '/projects/' },
+    en: { lang: 'en', href: '/en/projects/' }
 } as const;
 
 const siteConfig: SiteConfig = {
@@ -30,9 +36,9 @@ const siteConfig: SiteConfig = {
             enHref: blogPages.en.href
         },
         {
-            text: '项目',
-            en: 'Projects',
-            href: '/projects/'
+            text: portfolioLabels.projects,
+            href: projectPages['zh-CN'].href,
+            enHref: projectPages.en.href
         },
         {
             text: '专辑',

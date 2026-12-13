@@ -1,7 +1,12 @@
 ---
 title: 'FEMentor · 前端面试训练'
-description: '从简历和目标岗位出发，通过动态追问、记忆与检索，完成一场有针对性的模拟面试。'
+description: '用简历和目标岗位开始一场前端模拟面试，跟着追问练习，再根据反馈复盘。'
+en:
+    title: 'FEMentor · Frontend Interview Practice'
+    description: 'Practice frontend interviews with follow-up questions tailored to your résumé and target role.'
+cover: '../../assets/images/projects/fementor.svg'
 publishDate: '2026-10-02'
+isFeatured: true
 order: 1
 demo: 'https://fementor.misaka.design/'
 embed: true

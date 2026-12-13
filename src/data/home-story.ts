@@ -1,3 +1,5 @@
+import { portfolioLabels } from './portfolio';
+
 export const HOME_SCENE_IDS = ['open', 'focus', 'now', 'reading', 'proof', 'enter'] as const;
 
 export type HomeSceneId = (typeof HOME_SCENE_IDS)[number];
@@ -130,7 +132,7 @@ const zh = {
         intro: '我做 AI 面试和创作工具，也在这里分享开发过程中的技术选择和踩过的坑。',
         about: '关于 misaka',
         read: '阅读文章',
-        projects: '查看项目',
+        projects: portfolioLabels.projects,
         collapse: '收起名片',
         expand: '展开名片',
         chime: '轻敲风铃，播放铃音',
@@ -153,8 +155,8 @@ const zh = {
         latest: '最新写作',
         allPosts: '全部文章',
         edition: { 'zh-CN': '中文', en: '英文' },
-        projects: '项目',
-        allProjects: '全部项目',
+        projects: portfolioLabels.projects,
+        allProjects: '查看全部',
         picks: '推荐阅读',
         tags: '热门主题',
         tour: '终端导览',
@@ -178,7 +180,7 @@ const en: typeof zh = {
         intro: 'I build AI tools for mock interviews and storytelling. Here I write about what worked and what went wrong.',
         about: 'About misaka',
         read: 'Writing',
-        projects: 'Projects',
+        projects: portfolioLabels.projects,
         collapse: 'Collapse profile',
         expand: 'Expand profile',
         chime: 'Ring the wind chime',
@@ -201,8 +203,8 @@ const en: typeof zh = {
         latest: 'Latest posts',
         allPosts: 'All posts',
         edition: { 'zh-CN': 'In Chinese', en: 'In English' },
-        projects: 'Projects',
-        allProjects: 'All projects',
+        projects: portfolioLabels.projects,
+        allProjects: 'View all',
         picks: 'Selected posts',
         tags: 'Popular topics',
         tour: 'Terminal tour',
@@ -251,11 +253,6 @@ export const englishPostPreviews: Record<string, { title: string; excerpt?: stri
         title: 'One Tree, Two Traversal Orders',
         excerpt: 'The third item on a menu has key 1. The third smallest key in the very same tree is 3. A pair of generators explains why.'
     }
-};
-
-export const englishProjectTitles: Record<string, string> = {
-    fementor: 'FEMentor · Frontend Interview Practice',
-    videogaga: 'VideoGaga · AI Motion Comics'
 };
 
 export const englishTagNames: Record<string, string> = {

@@ -1,8 +1,10 @@
 ---
 import PixelIcon from './scenery/PixelIcon.astro';
+import { portfolioLabels } from '../data/portfolio';
 type Props = { isEnglish?: boolean };
 const { isEnglish = false } = Astro.props;
 const title = isEnglish ? 'Search this site' : '站内搜索';
+const { projects, demos } = portfolioLabels;
 ---
 
 <site-search>
@@ -19,7 +21,7 @@ const title = isEnglish ? 'Search this site' : '站内搜索';
                     autofocus
                     autocomplete="off"
                     spellcheck="false"
-                    placeholder={isEnglish ? 'Search posts, projects, albums…' : '搜索文章、项目、专辑…'}
+                    placeholder={isEnglish ? `Search posts, ${projects}, ${demos}…` : `搜索文章、${projects}、${demos}…`}
                     aria-label={isEnglish ? 'Keywords' : '输入关键词'}
                     role="combobox"
                     aria-expanded="false"
@@ -43,7 +45,7 @@ const title = isEnglish ? 'Search this site' : '站内搜索';
 </site-search>
 
 <script>
-    import { searchEntries, type SearchEntry } from '../utils/site-search';
+    import { searchEntries, searchKindLabel, type SearchEntry } from '../utils/site-search';
 
     let index: Promise<SearchEntry[]> | undefined;
     async function loadIndex(): Promise<SearchEntry[]> {
@@ -60,7 +62,6 @@ const title = isEnglish ? 'Search this site' : '站内搜索';
             this.controls = new AbortController();
             const { signal } = this.controls;
             const english = this.matches(':lang(en)');
-            const kinds = { 项目: 'Project', 长文: 'Post', 札记: 'Note', 专辑: 'Album', 页面: 'Page' };
             const dialog = this.querySelector('dialog')!;
             const input = this.querySelector('input')!;
             const list = this.querySelector<HTMLElement>('[role=listbox]')!;
@@ -85,16 +86,16 @@ const title = isEnglish ? 'Search this site' : '站内搜索';
                 const matches = searchEntries(entries, input.value);
                 const count = matches.length;
                 input.setAttribute('aria-expanded', String(count > 0));
-                if (!input.value.trim()) status.textContent = english ? 'Projects and recent posts' : '项目与近期写作';
+                if (!input.value.trim()) status.textContent = english ? 'Suggestions' : '推荐内容';
                 else if (!count) status.textContent = english ? 'No results. Try a shorter keyword.' : '没找到相关内容，试试更短的关键词。';
                 else status.textContent = english ? `${count} result${count === 1 ? '' : 's'}` : `找到 ${count} 条结果`;
                 list.replaceChildren(
-                    ...matches.map(({ href, title, kind, lang }, i) => {
+                    ...matches.map(({ href, title, enTitle, kind, lang }, i) => {
                         const item = document.createElement('a');
                         const label = document.createElement('span');
-                        label.textContent = english ? kinds[kind] : kind;
+                        label.textContent = searchKindLabel(kind, english ? 'en' : 'zh-CN');
                         const text = document.createElement('span');
-                        text.textContent = title;
+                        text.textContent = english ? (enTitle ?? title) : title;
                         if (lang) {
                             label.textContent += lang === 'en' ? ' · EN' : ' · CN';
                             text.lang = lang;

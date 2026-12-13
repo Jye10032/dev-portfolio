@@ -18,6 +18,14 @@ export function sortProjectsByOrder(itemA: CollectionEntry<'projects'>, itemB: C
     return (itemA.data.order ?? Number.MAX_SAFE_INTEGER) - (itemB.data.order ?? Number.MAX_SAFE_INTEGER) || sortItemsByDateDesc(itemA, itemB);
 }
 
+// Pin representative work on the homepage and overview, then fill any spare spots.
+export function getFeaturedProjects(projects: CollectionEntry<'projects'>[]) {
+    return projects
+        .filter(({ data }) => !data.draft)
+        .sort((a, b) => Number(b.data.isFeatured) - Number(a.data.isFeatured) || sortProjectsByOrder(a, b))
+        .slice(0, 3);
+}
+
 export function getPostSlug(post: CollectionEntry<'blog'>): string {
     return post.data.publicSlug ?? post.id;
 }

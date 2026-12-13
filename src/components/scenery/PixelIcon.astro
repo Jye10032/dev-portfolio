@@ -2,6 +2,21 @@
 /** Each row is one line of the sprite. Combine equal pixels into horizontal runs. */
 // prettier-ignore
 const sprites = {
+    tree: [
+        '........y........','.......yyy.......','........o........','.......ngn.......','......ngggn......','.....ngyrggn.....',
+        '....ngggwwggn....','......ngggn......','.....ngggyrn.....','....ngwgggggn....','...ngggggrgggn...','..nnnngggggnnnn..',
+        '....ngryggggn....','...ngggggwgggn...','..nggwgggggyggn..','.ngggggyrggggggn.','nnnnnnnooonnnnnnn','.......non.......','.......nnn.......'
+    ],
+    notes: [
+        '....nnnnnnnnnnnnn','....nwwwwwwwwwww n','....nllllllnnnlln','....nllllllnnnlln','..nnnnnnnnnnnllln',
+        '..nwwwwwwwwwnllln','..nyyyyyyyyynllln','..nyynnnnnyynllln','..nyyyyyyyyynllln','..nyynnnnyyynnnnn',
+        '..nyyyyyyyyyn....','..nyyyyyynnwn....','..nyyyyyynwn.....','..nnnnnnnnn......'
+    ],
+    console: [
+        'nnnnnnnnnnnnnnnnnn','nwwwwwwwwwwwwwwwwn','nsssssbbbbbbbppoon','nnnnnnnnnnnnnnnnnn',
+        'nbnnnnnnnnnnnnnnnn','nbnggnnnnnnnnnnnnn','nbnnggnnnnnnnnnnnn','nbnnnggnnnnnnnnnnn','nbnnggnnnnnnnnnnnn',
+        'nbnggnnwwwwwnnnnnn','nbnnnnnnnnnnnnnnnn','nbbbbbbbbbbbbbbbbn','nnnnnnnnnnnnnnnnnn'
+    ],
     search: ['..iiiii.....','.iiiiiii....','ii.....ii...','ii.....ii...','ii.....ii...','ii.....ii...','.iiiiiii....','..iiiiiii...','.......iii..','........iii.','.........iii','..........i.'],
     close: ['ii......ii','iii....iii','.iii..iii.','..iiiiii..','...iiii...','...iiii...','..iiiiii..','.iii..iii.','iii....iii','ii......ii'],
     computer: [
@@ -77,6 +92,7 @@ rows.forEach((row, y) => {
         --sprite-y: #ffdc57;
         --sprite-b: #3988ce;
         --sprite-c: #81d8fa;
+        --sprite-g: #3cc693;
     }
     .pixel-icon {
         display: inline-block;

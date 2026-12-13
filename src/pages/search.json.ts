@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { getPostHref, sortItemsByDateDesc, sortProjectsByOrder } from '../utils/data-utils';
 import { getAlbumHref } from '../utils/album-utils';
+import { miniDemos } from '../data/portfolio';
 import type { SearchEntry } from '../utils/site-search';
 
 export async function GET() {
@@ -17,7 +18,9 @@ export async function GET() {
                 kind: '项目',
                 href: `/projects/${id}/`,
                 title: data.title,
-                summary: data.description
+                enTitle: data.en?.title,
+                tags: ['Projects'],
+                summary: [data.description, data.en?.description].filter(Boolean).join(' ')
             })
         ),
         ...posts.sort(sortItemsByDateDesc).map(
@@ -28,6 +31,16 @@ export async function GET() {
                 title: post.data.title,
                 tags: post.data.tags,
                 summary: post.data.excerpt
+            })
+        ),
+        ...miniDemos.map(
+            (demo): SearchEntry => ({
+                kind: 'Demo',
+                href: demo.href,
+                title: demo.title,
+                enTitle: demo.en.title,
+                summary: [demo.description, demo.en.description].join(' '),
+                tags: ['小 Demo', 'Demos']
             })
         ),
         ...albums.map(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchEntries, type SearchEntry } from '../src/utils/site-search';
+import { searchEntries, searchKindLabel, type SearchEntry } from '../src/utils/site-search';
 
 const items: SearchEntry[] = [
     { title: '文章', href: '/blog/first/', kind: '长文', summary: 'FEMentor 的长期记忆' },
@@ -8,6 +8,19 @@ const items: SearchEntry[] = [
     { title: '追问', href: '/blog/more/', kind: '札记', tags: ['FEMentor'] }
 ];
 describe('site search', () => {
+    it('uses Lab and Sparks in both languages and still matches the original category names', () => {
+        const demo: SearchEntry = { title: '便利贴墙', href: '/wall/', kind: 'Demo' };
+        const portfolio = [items[2], demo];
+        for (const lang of ['zh-CN', 'en'] as const) {
+            expect(portfolio.map(({ kind }) => searchKindLabel(kind, lang))).toEqual(['Lab', 'Sparks']);
+        }
+        const post: SearchEntry = { title: 'Fixing unreadable labels', href: '/blog/labels/', kind: '长文' };
+        expect(searchEntries([...portfolio, post], 'lab')).toEqual([items[2]]);
+        expect(searchEntries(portfolio, 'Lab 面试')).toEqual([items[2]]);
+        expect(searchEntries(portfolio, '项目')).toEqual([items[2]]);
+        expect(searchEntries(portfolio, 'SPARKS')).toEqual([demo]);
+        expect(searchEntries(portfolio, 'demo')).toEqual([demo]);
+    });
     it('prioritises a matching title over tags and summaries without reordering the original index', () => {
         expect(searchEntries(items, 'ＦＥｍｅｎｔｏｒ')).toEqual([items[2], items[1], items[3], items[0]]);
         expect(items[0].title).toBe('文章');

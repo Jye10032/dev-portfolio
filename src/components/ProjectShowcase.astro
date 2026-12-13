@@ -1,134 +1,277 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import type { Language } from '../types';
 import ProjectDemo from './ProjectDemo.astro';
 import PixelIcon from './scenery/PixelIcon.astro';
 
-type Props = {
-    project: CollectionEntry<'projects'>;
-    index: number;
-};
-
-const { project, index } = Astro.props;
-const { title, description, demo, embed, demoHeight, responsiveDemo } = project.data;
-const hasDemo = Boolean(demo && embed);
-const titleId = `project-title-${project.id}`;
-const [name, ...subtitle] = title.split(' · ');
-const icons = { fementor: 'computer', 'openviking-web-studio': 'database', videogaga: 'movie' } as const;
-const icon = icons[project.id as keyof typeof icons] ?? 'folder';
+type Props = { projects: CollectionEntry<'projects'>[]; lang: Language; compact: boolean };
+const { projects, lang, compact } = Astro.props;
+const en = lang === 'en';
 ---
 
-<article class:list={['project-showcase', { 'project-showcase--with-demo': hasDemo }]} aria-labelledby={titleId}>
-    <div class="project-showcase__intro">
-        <p class="project-showcase__number" aria-hidden="true"><PixelIcon name={icon} size={54} /> / {String(index).padStart(2, '0')}</p>
-        <h2 id={titleId}>
-            <a href={`/projects/${project.id}/`}>{name}{subtitle.length > 0 && <span>{subtitle.join(' · ')}</span>}</a>
-        </h2>
-        {description && <p class="project-showcase__description">{description}</p>}
-        <div class="project-showcase__links">
-            <a href={`/projects/${project.id}/`}>项目详情 <PixelIcon name="arrow" size={14} /></a>
-            {
-                demo && !embed && (
-                    <a href={demo} target="_blank" rel="noopener noreferrer">
-                        访问网站 ↗
-                    </a>
-                )
-            }
-        </div>
-    </div>
+<project-shelf class:list={['shelf', { compact }]}>
     {
-        hasDemo && demo && (
-            <ProjectDemo id={`project-demo-${project.id}`} src={demo} title={title} height={demoHeight} responsive={responsiveDemo} variant="showcase" />
-        )
+        projects.map(({ id, data }) => {
+            const { cover, demo, embed, demoHeight, responsiveDemo } = data;
+            const copy = en && data.en ? data.en : data;
+            const name = data.shortTitle ?? copy.title.split(' · ')[0];
+            const href = `/projects/${id}/`;
+            const stage = `showcase-${id}`;
+            return (
+                <>
+                    <article id={`project-${id}`} aria-labelledby={`title-${id}`}>
+                        <a class="cover" href={href} hreflang="zh-CN" tabindex="-1" aria-label={copy.title}>
+                            {cover ? <Image src={cover} alt="" /> : <PixelIcon name="folder" size={60} />}
+                        </a>
+                        <div class="intro" lang={en && data.en ? 'en' : 'zh-CN'}>
+                            <h3 id={`title-${id}`}>
+                                <a href={href} hreflang="zh-CN">
+                                    {compact ? copy.title : name}
+                                </a>
+                            </h3>
+                            {copy.description && <p>{copy.description}</p>}
+                        </div>
+                        <div class="actions">
+                            {demo && embed && (
+                                <button type="button" aria-expanded="false" aria-controls={stage} data-open>
+                                    <PixelIcon name="play" size={12} />
+                                    <span>{en ? 'Try live' : '在线体验'}</span>
+                                    <span>{en ? 'Close' : '收起体验'}</span>
+                                </button>
+                            )}
+                            {demo && (
+                                <a class:list={['visit', { fallback: embed }]} href={demo} target="_blank" rel="noopener noreferrer">
+                                    {en ? 'Visit' : '访问网站'} ↗
+                                </a>
+                            )}
+                            <a class="more" href={href} hreflang="zh-CN">
+                                {en ? 'Details (CN)' : '项目详情'} <PixelIcon name="arrow" size={13} />
+                            </a>
+                        </div>
+                    </article>
+                    {demo && embed && (
+                        <div id={stage} class="stage" hidden>
+                            <template data-preview>
+                                <ProjectDemo
+                                    id={`project-demo-${id}`}
+                                    src={demo}
+                                    title={name}
+                                    height={demoHeight}
+                                    responsive={responsiveDemo}
+                                    variant="showcase"
+                                    lang={lang}
+                                />
+                            </template>
+                        </div>
+                    )}
+                </>
+            );
+        })
     }
-</article>
+</project-shelf>
+
+<script>
+    import '../scripts/project-shelf';
+</script>
 
 <style>
-    .project-showcase {
+    .shelf {
         display: grid;
-        align-items: start;
-        gap: 1.2rem;
+        grid-template-columns: minmax(0, 1fr);
     }
-    .project-showcase__intro {
+    article {
+        display: grid;
+        grid-template-columns: clamp(5.25rem, 28%, 12rem) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: 0.6rem clamp(0.9rem, 3vw, 1.5rem);
+        scroll-margin-top: 1rem;
+        padding-block: 1.4rem;
+    }
+    article ~ article {
+        border-top: 1px dashed var(--paper-line);
+    }
+    article:target .cover,
+    article:has([aria-expanded='true']) .cover {
+        outline: 2px solid var(--season-dark);
+        outline-offset: 3px;
+    }
+    .cover {
+        align-self: start;
+        grid-row: 1 / -1;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        aspect-ratio: 2 / 1;
+        background: var(--season-soft);
+        border: 2px solid var(--outline);
+        box-shadow: 3px 3px var(--surface-shadow);
+        overflow: hidden;
+    }
+    .cover img {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        object-fit: cover;
+        image-rendering: pixelated;
+    }
+    .intro {
         min-width: 0;
     }
-    .project-showcase__number {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        font: 1.3rem/1 var(--pixel);
-        color: var(--accent-muted);
-        margin-bottom: 1rem;
+    h3 {
+        font: 600 clamp(1.38rem, 2.1vw, 1.85rem)/1.15 var(--pixel);
     }
-    h2 {
-        font: 500 clamp(2rem, 3vw, 2.55rem)/1.1 var(--pixel);
-        text-wrap: balance;
+    h3 a {
+        text-decoration: none;
     }
-    h2 span {
-        display: block;
-        font: 600 1.18rem/1.55 var(--font-sans);
-        margin-top: 0.4rem;
-    }
-    .project-showcase__description {
-        max-width: 60ch;
-        margin-top: 1rem;
-        color: var(--accent-muted);
-        line-height: 1.8;
+    p {
+        margin-top: 0.55rem;
+        font: 0.95rem/1.75 var(--font-sans);
         text-wrap: pretty;
+        color: var(--accent-muted);
     }
-    .project-showcase__links {
+    .actions,
+    .actions > * {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem 1.5rem;
-        margin-top: 1.2rem;
-    }
-    .project-showcase__links a {
-        display: inline-flex;
         align-items: center;
-        gap: 0.8rem;
-        min-height: 2.75rem;
+    }
+    .actions {
+        align-self: end;
+        gap: 0.3rem clamp(0.85rem, 2vw, 1.35rem);
+        flex-wrap: wrap;
         color: var(--season-dark);
+        font-size: 0.9rem;
+    }
+    .actions > * {
+        gap: 0.55rem;
+        min-height: 2.55rem;
+        white-space: nowrap;
+        text-decoration: none;
         font-weight: 600;
     }
-    .project-showcase__links a:hover {
-        text-underline-offset: 0.3em;
+    .shelf:not(:defined) button,
+    .shelf:defined .fallback,
+    button[aria-expanded='false'] span:last-child,
+    button[aria-expanded='true'] span:first-of-type {
+        display: none;
     }
-    .project-showcase a:focus-visible {
-        outline: 2px solid var(--season-dark);
+    button,
+    .visit {
+        padding-inline: 0.9rem;
+        background: var(--season-soft);
+        color: var(--label);
+        border: 2px solid var(--outline);
+        box-shadow: 2px 2px var(--outline);
+        cursor: pointer;
+        font: 1rem/1 var(--pixel);
+    }
+    button:hover,
+    button[aria-expanded='true'],
+    .visit:hover {
+        background: var(--season-dark);
+        color: var(--panel);
+    }
+    button[aria-expanded='true'] :global(svg) {
+        transform: rotate(-90deg);
+    }
+    button:active,
+    .visit:active {
+        transform: translate(2px, 2px);
+        box-shadow: none;
+    }
+    .more:is(:hover, :focus-visible),
+    h3 a:is(:hover, :focus-visible),
+    article:has(.cover:hover) h3 a {
+        color: var(--season-dark);
+        text-decoration: underline;
+        text-underline-offset: 0.22rem;
+    }
+    .shelf :focus-visible {
+        outline: 2px dashed var(--season-dark);
         outline-offset: 4px;
     }
-    @media (min-width: 64rem) {
-        .project-showcase--with-demo {
-            grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.65fr);
-            column-gap: clamp(2rem, 3.8vw, 4rem);
+    .stage {
+        grid-column: 1 / -1;
+        scroll-margin-top: 4.75rem;
+        padding-block: 0.5rem 1.5rem;
+    }
+    @media (min-width: 56rem) {
+        .shelf:not(.compact) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            column-gap: var(--column-gap);
         }
-        .project-showcase:has([aria-pressed='true']) {
+        .shelf:not(.compact) article {
+            display: grid;
             grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto 1fr auto;
+            gap: 1.25rem;
+            border-top: none;
+            padding: 0 0 0.25rem;
+        }
+        .shelf:not(.compact) .cover {
+            grid-row: auto;
+        }
+        .shelf:not(.compact) .stage {
+            order: 1;
+            padding-block: 1.8rem 0;
+        }
+        .compact article {
+            align-items: center;
+            grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+            grid-template-rows: auto;
+            padding-block: 2rem;
+        }
+        .compact h3 {
+            font-size: 1.45rem;
+        }
+        .compact .actions {
+            align-self: center;
         }
     }
-    @media (max-width: 63.999rem) {
-        .project-showcase__number {
-            float: left;
-            margin: 0.25rem 1rem 0 0;
-            font-size: 0;
-            gap: 0;
+    @media (max-width: 55.999rem) {
+        .shelf:not(.compact) article:first-child {
+            padding-top: 0.5rem;
         }
-        h2 {
-            min-height: 3.5rem;
-            display: flex;
-            align-items: center;
-            font-size: 1.85rem;
+        .shelf:not(.compact) article:last-of-type {
+            padding-bottom: 0.25rem;
         }
-        h2 span {
-            margin: 0;
-            font-size: 1rem;
+    }
+    @media (max-width: 38rem) {
+        article {
+            padding-block: 1.15rem;
+            grid-template-columns: clamp(4.75rem, 25vw, 8rem) minmax(0, 1fr);
         }
-        .project-showcase__description {
-            clear: both;
-            margin-top: 0.8rem;
-            font-size: 0.94rem;
+        .cover {
+            aspect-ratio: 1;
         }
-        .project-showcase__links {
+        p {
+            font-size: 0.875rem;
             margin-top: 0.35rem;
+            line-height: 1.65;
+        }
+        .actions {
+            gap: 0.35rem 0.85rem;
+        }
+        .actions > * {
+            font-size: 0.85rem;
+            gap: 0.35rem;
+            min-height: 2.5rem;
+        }
+        button,
+        .visit {
+            padding-inline: 0.5rem;
+        }
+    }
+    @media (max-width: 22rem) {
+        .compact h3 {
+            font-size: 1.15rem;
+        }
+        .actions {
+            grid-column: 1 / -1;
+            gap: 1.25rem;
+        }
+        .cover {
+            grid-row: 1;
         }
     }
 </style>

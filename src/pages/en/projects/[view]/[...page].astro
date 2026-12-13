@@ -1,0 +1,9 @@
+---
+import ProjectDirectory from '../../../../components/projects/ProjectDirectory.astro';
+import { getProjectArchives, type ProjectArchive } from '../../../../utils/project-pages';
+
+export const getStaticPaths = getProjectArchives;
+type Props = ProjectArchive;
+---
+
+<ProjectDirectory lang="en" archive={Astro.props} />

@@ -68,6 +68,8 @@ const projects = defineCollection({
             .object({
                 title: z.string(),
                 shortTitle: z.string().trim().min(1).optional(),
+                cover: image().optional(),
+                en: z.object({ title: z.string().trim().min(1), description: z.string().trim().min(1) }).optional(),
                 description: z.string().optional(),
                 publishDate: z.coerce.date(),
                 draft: z.boolean().default(false),

@@ -1,7 +1,11 @@
 ---
 title: 'OpenViking Web Studio'
 shortTitle: 'OpenViking'
-description: '面向 AI Agent 上下文管理的可视化工作台。我的开源贡献覆盖页面结构、国际化、主题切换、新手引导、用量统计与请求审计。'
+description: '查看 AI Agent 的记忆与用量。我参与了这个开源工作台的界面、国际化和请求审计开发。'
+en:
+    title: 'OpenViking Web Studio'
+    description: 'Explore an AI agent’s memory and usage in the open-source studio I helped build.'
+cover: '../../assets/images/projects/openviking-web-studio.svg'
 publishDate: 2026-10-09
 isFeatured: true
 order: 2

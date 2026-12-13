@@ -3,11 +3,11 @@ import { getCollection } from 'astro:content';
 import SeasonHome from './SeasonHome.astro';
 import VisitorStats from './VisitorStats.astro';
 import PixelIcon from '../scenery/PixelIcon.astro';
-import { englishProjectTitles, englishTagNames, homeCopy } from '../../data/home-story';
-import siteConfig, { blogPages, homePages } from '../../data/site-config';
+import { englishTagNames, homeCopy } from '../../data/home-story';
+import siteConfig, { blogPages, homePages, projectPages } from '../../data/site-config';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import type { Language } from '../../types';
-import { sortProjectsByOrder } from '../../utils/data-utils';
+import { getFeaturedProjects } from '../../utils/data-utils';
 import { getHomeJournal } from '../../utils/home-journal';
 
 type Props = { lang: Language };
@@ -15,7 +15,7 @@ const { lang } = Astro.props;
 const isEnglish = lang === 'en';
 const { journal, profile } = homeCopy[lang];
 const { latest, recommendations, tags } = getHomeJournal(await getCollection('blog'), lang);
-const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(sortProjectsByOrder).slice(0, 3);
+const projects = getFeaturedProjects(await getCollection('projects'));
 ---
 
 <BaseLayout
@@ -46,11 +46,14 @@ const projects = (await getCollection('projects', ({ data }) => !data.draft)).so
             </section>
             <div>
                 <section>
-                    <h2><PixelIcon name="folder" size={25} />{journal.projects}<a href="/projects/" hreflang="zh-CN">{journal.allProjects} →</a></h2>
+                    <h2>
+                        <PixelIcon name="folder" size={25} />{journal.projects}
+                        <a href={projectPages[lang].href + 'all/'} hreflang={lang}>{journal.allProjects} →</a>
+                    </h2>
                     {
                         projects.map((project) => (
                             <a class="entry entry--small" href={`/projects/${project.id}/`} hreflang="zh-CN">
-                                {isEnglish ? (englishProjectTitles[project.id] ?? project.data.title) : project.data.title}
+                                {isEnglish ? (project.data.en?.title ?? project.data.title) : project.data.title}
                                 <PixelIcon name="arrow" size={14} />
                             </a>
                         ))

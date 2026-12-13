@@ -1,7 +1,12 @@
 ---
 title: 'VideoGaga · AI 漫剧创作'
-description: '从一个故事出发，把剧本、角色与场景资产、分镜、视频和配音串联起来，在同一个工作台完成漫剧创作。'
+description: '把故事拆成角色、场景和分镜，再配音、导出成片。用示例项目就能试一遍。'
+en:
+    title: 'VideoGaga · AI Motion Comics'
+    description: 'Turn a script into a motion comic. Try the storyboard and voiceover tools with a sample project.'
+cover: '../../assets/images/projects/videogaga.svg'
 publishDate: '2026-10-10'
+isFeatured: true
 order: 3
 demo: 'https://frontend-production-7ab5.up.railway.app/'
 embed: true

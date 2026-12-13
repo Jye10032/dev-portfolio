@@ -3,7 +3,7 @@ import ProfileImage from '../ProfileImage.astro';
 import PixelIcon from '../scenery/PixelIcon.astro';
 import WindChime from '../scenery/WindChime.astro';
 import { homeCopy, seasons } from '../../data/home-story';
-import { blogPages } from '../../data/site-config';
+import { blogPages, projectPages } from '../../data/site-config';
 import type { Language } from '../../types';
 import '../../styles/season-home.css';
 
@@ -40,7 +40,7 @@ const { profile } = homeCopy[lang];
             <p class="profile__copy">{profile.intro}</p>
             <div class="profile__links">
                 <a href={blogPages[lang].href} class="pixel-link pixel-link--primary"><PixelIcon name="book" size={21} />{profile.read}</a>
-                <a href="/projects/" class="pixel-link"><PixelIcon name="folder" size={22} />{profile.projects}</a>
+                <a href={projectPages[lang].href} class="pixel-link"><PixelIcon name="folder" size={22} />{profile.projects}</a>
             </div>
         </div>
     </section>

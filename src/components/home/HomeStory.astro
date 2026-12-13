@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import type { HomeFocusArea, HomeNowItem, HomeProofItem, ImageInput } from '../../types';
-import { HOME_STORY_SCENES } from '../../data/home-story';
+import { HOME_STORY_SCENES, homeCopy } from '../../data/home-story';
 import CustomImage from '../CustomImage.astro';
 import PostPreview from '../PostPreview.astro';
 import HomeStoryScene from './HomeStoryScene.astro';
@@ -37,7 +37,7 @@ const [openScene, focusScene, nowScene, readingScene, proofScene, enterScene] = 
                     <p class="home-intro__copy">前端工程师，持续实践 AI 工作流、复杂状态管理与工程化问题。</p>
                     <nav class="home-intro__links" aria-label="开始浏览">
                         <a href="/blog/">阅读写作 <span aria-hidden="true">→</span></a>
-                        <a href="/projects/">查看项目 <span aria-hidden="true">→</span></a>
+                        <a href="/projects/">{homeCopy['zh-CN'].profile.projects} <span aria-hidden="true">→</span></a>
                     </nav>
                 </div>
                 {

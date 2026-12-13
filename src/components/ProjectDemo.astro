@@ -1,4 +1,5 @@
 ---
+import type { Language } from '../types';
 import PixelIcon from './scenery/PixelIcon.astro';
 
 type Props = {
@@ -7,38 +8,54 @@ type Props = {
     title: string;
     height?: number;
     responsive?: boolean;
+    lang?: Language;
     variant?: 'detail' | 'showcase';
 };
 
-const { id, src, title, height = 640, responsive = false, variant = 'detail' } = Astro.props;
+const { id, src, title, height = 640, responsive = false, lang = 'zh-CN', variant = 'detail' } = Astro.props;
+const en = lang === 'en';
+const showcase = variant === 'showcase';
 const desktopWidth = 1440;
 const scrollbarGutter = 18;
 const headingId = `${id}-title`;
 const frameId = `${id}-frame`;
-const Heading = variant === 'showcase' ? 'h3' : 'h2';
+const Heading = showcase ? 'h3' : 'h2';
 ---
 
 <project-demo
-    class:list={['project-demo', { 'project-demo--showcase': variant === 'showcase' }]}
+    class:list={['project-demo', { 'project-demo--showcase': showcase }]}
     data-responsive={responsive || undefined}
     style={`--demo-width: ${desktopWidth}; --demo-height: ${height}; --demo-gutter: ${scrollbarGutter}`}
 >
     <section aria-labelledby={headingId}>
         <div class="project-demo__toolbar">
-            <Heading id={headingId}><PixelIcon name="terminal" size={19} />在线体验</Heading>
+            <Heading id={headingId}><PixelIcon name="terminal" size={19} />{showcase ? title : '在线体验'}</Heading>
             <div class="project-demo__actions">
-                <button type="button" data-demo-expand aria-pressed="false" aria-controls={id} hidden>展开体验</button>
-                <a href={src} target="_blank" rel="noopener noreferrer">新窗口打开 <span aria-hidden="true">↗</span></a>
+                {
+                    !showcase && (
+                        <button type="button" data-demo-expand aria-pressed="false" aria-controls={id} hidden>
+                            展开体验
+                        </button>
+                    )
+                }
+                <a href={src} target="_blank" rel="noopener noreferrer">{en ? 'Open in new tab' : '新窗口打开'} <span aria-hidden="true">↗</span></a>
+                {
+                    showcase && (
+                        <button type="button" data-close aria-label={en ? 'Close live preview' : '收起体验'}>
+                            <PixelIcon name="close" size={15} />
+                        </button>
+                    )
+                }
             </div>
         </div>
         <div class="project-demo__viewport" id={id} data-scrollbar-gutter={scrollbarGutter}>
-            <span class="project-demo__loading" aria-hidden="true">正在打开 {title}…</span>
+            <span class="project-demo__loading" aria-hidden="true">{en ? 'Opening' : '正在打开'} {title}…</span>
             <template>
                 <iframe
                     id={frameId}
                     class="project-demo__frame"
                     src={src}
-                    title={`${title} — 交互演示`}
+                    title={`${title} — ${en ? 'Live preview' : '交互演示'}`}
                     width={desktopWidth}
                     height={height}
                     referrerpolicy="strict-origin-when-cross-origin"
@@ -58,9 +75,8 @@ const Heading = variant === 'showcase' ? 'h3' : 'h2';
             const viewport = this.querySelector<HTMLElement>('.project-demo__viewport')!;
             const template = viewport.querySelector('template')!;
             const frame = viewport.querySelector('iframe') ?? (template.content.querySelector('iframe')!.cloneNode(true) as HTMLIFrameElement);
-            const button = this.querySelector<HTMLButtonElement>('[data-demo-expand]')!;
+            const button = this.querySelector<HTMLButtonElement>('[data-demo-expand]');
             const shell = this.closest('.page-shell')!;
-            const showcase = this.classList.contains('project-demo--showcase');
 
             const resize = (width: number) => {
                 const scale = width / (Number(frame.width) - Number(viewport.dataset.scrollbarGutter));
@@ -70,42 +86,27 @@ const Heading = variant === 'showcase' ? 'h3' : 'h2';
             observer.observe(viewport);
             resize(viewport.clientWidth);
 
-            // Native lazy loading can fetch all the demos on the first screen.
-            // Create each frame once, then leave its session alone as the visitor scrolls.
-            let visibility: IntersectionObserver | undefined;
-            const mount = () => {
-                visibility?.disconnect();
-                if (!this.isConnected || viewport.contains(frame)) return;
+            // The shelf instantiates this component only after the visitor opts in.
+            if (!viewport.contains(frame)) {
                 frame.addEventListener('load', () => viewport.querySelector('.project-demo__loading')?.remove(), { once: true });
                 viewport.append(frame);
-            };
-            if (showcase && 'IntersectionObserver' in window) {
-                const threshold = 0.25;
-                visibility = new IntersectionObserver(
-                    (entries) => {
-                        if (entries.some((entry) => entry.intersectionRatio >= threshold)) mount();
-                    },
-                    { threshold }
-                );
-                visibility.observe(viewport);
-            } else {
-                mount();
             }
 
             const toggle = () => {
+                if (!button) return;
                 const expanded = button.getAttribute('aria-pressed') !== 'true';
-                if (!showcase) shell.classList.toggle('page-shell--demo-expanded', expanded);
+                shell.classList.toggle('page-shell--demo-expanded', expanded);
                 button.setAttribute('aria-pressed', String(expanded));
                 button.textContent = expanded ? '收起体验' : '展开体验';
-                if (showcase) this.scrollIntoView({ block: 'nearest' });
             };
-            button.hidden = false;
-            button.addEventListener('click', toggle);
+            if (button) {
+                button.hidden = false;
+                button.addEventListener('click', toggle);
+            }
             this.cleanup = () => {
-                visibility?.disconnect();
                 observer.disconnect();
-                button.removeEventListener('click', toggle);
-                if (!showcase) shell.classList.remove('page-shell--demo-expanded');
+                button?.removeEventListener('click', toggle);
+                if (button) shell.classList.remove('page-shell--demo-expanded');
             };
         }
 
@@ -161,6 +162,13 @@ const Heading = variant === 'showcase' ? 'h3' : 'h2';
         text-underline-offset: 0.25rem;
         text-decoration-style: dotted;
     }
+    .project-demo__actions [data-close] {
+        justify-content: center;
+        width: 2.5rem;
+    }
+    .project-demo__actions [data-close]:hover {
+        background: var(--panel);
+    }
     .project-demo__actions button:hover {
         text-decoration-style: solid;
     }
@@ -210,7 +218,7 @@ const Heading = variant === 'showcase' ? 'h3' : 'h2';
         max-width: 88rem;
     }
     @media (max-width: 63.999rem) {
-        .project-demo__actions button {
+        .project-demo__actions [data-demo-expand] {
             display: none;
         }
     }
