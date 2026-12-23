@@ -1,230 +1,225 @@
+/* The scenery reaches the top of the page. Keep contrast behind controls only. */
+body:has(.season-home) {
+    --scene-shade: #061526;
+    --scene-ink: #fffefa;
+    --scene-line: color-mix(in srgb, var(--scene-ink) 62%, transparent);
+    --scene-shadow: 0 1px 8px color-mix(in srgb, var(--scene-shade) 48%, transparent);
+}
+.dark body:has(.season-home) {
+    --scene-shade: #020c1c;
+    --scene-ink: #faf8f2;
+}
+body:has(.season-home:not([data-viewing])) .landscape::after {
+    background:
+        linear-gradient(to bottom, color-mix(in srgb, var(--scene-shade) 79%, transparent), transparent max(calc(var(--nav-height) * 2.35), 21%)),
+        linear-gradient(to top, color-mix(in srgb, var(--scene-shade) 76%, transparent), transparent 22%),
+        linear-gradient(
+            to right,
+            color-mix(in srgb, var(--scene-shade) 71%, transparent),
+            color-mix(in srgb, var(--scene-shade) 47%, transparent) 31%,
+            transparent 63%
+        ),
+        var(--veil);
+}
+body:has(.season-home) .site-nav {
+    position: relative;
+    z-index: 3;
+    color: var(--scene-ink);
+    background: transparent;
+    border-color: transparent;
+    text-shadow: var(--scene-shadow);
+}
+body:has(.season-home) .site-nav__identity {
+    font: italic 600 1.65rem/1 var(--font-serif);
+    letter-spacing: -0.025em;
+    text-transform: none;
+}
+body:has(.season-home) .site-nav__identity img {
+    border-radius: 50%;
+    border: 1px solid var(--scene-line);
+}
+body:has(.season-home) .site-nav__links,
+body:has(.season-home) .site-nav__links:lang(en) {
+    font: 500 clamp(0.88rem, 1.2vw, 1rem)/1.5 var(--font-sans);
+    text-transform: none;
+}
+body:has(.season-home) .site-nav__links a[aria-current]::after {
+    height: 1px;
+    bottom: 0.2rem;
+}
+body:has(.season-home) .site-nav .site-nav__language span {
+    font: 600 0.82rem/1 var(--font-sans);
+    letter-spacing: 0.05em;
+    border: 1px solid var(--scene-line);
+    border-radius: 2rem;
+}
 .season-home {
     position: relative;
     display: grid;
     align-items: center;
     min-height: calc(100svh - var(--nav-height) - 1px);
-    padding: 5rem 0 8rem;
+    padding: 4rem 0 9rem;
+    color: var(--scene-ink);
+    text-shadow: var(--scene-shadow);
+    font-family: var(--font-sans);
 }
-.pixel-frame,
-.pixel-link {
-    border: 3px solid var(--outline);
-    color: var(--label);
-    background: color-mix(in srgb, var(--panel) 96%, transparent);
-    box-shadow:
-        inset 0 0 0 2px var(--panel-shine),
-        4px 5px 0 var(--surface-shadow);
-    border-radius: 6px;
+.season-home button {
+    color: inherit;
+    text-shadow: inherit;
+    cursor: pointer;
 }
 .profile {
-    width: min(100%, 29.5rem);
-    z-index: 2;
+    width: fit-content;
+    max-width: 100%;
 }
-.profile__bar,
-.profile__bar span,
-.profile__intro,
 .profile__job,
 .profile__links,
-.pixel-link,
+.profile__links a,
 .scenic-tools,
 .season-picker,
 .season-picker button,
-.display-tools {
+.display-tools,
+.display-tools button,
+.display-tools button > span,
+.to-journal {
     display: flex;
     align-items: center;
-}
-.profile__bar {
-    justify-content: space-between;
-    padding: 0.42rem 0.62rem 0.42rem 1rem;
-    background: var(--season-soft);
-    border-bottom: 2px solid var(--outline);
-    box-shadow: inset 0 2px var(--panel-shine);
-    border-radius: 3px 3px 0 0;
-    font: 500 1.05rem/1 var(--pixel);
-}
-.profile__bar span {
-    gap: 0.6rem;
-}
-.profile__bar button {
-    display: grid;
-    place-items: center;
-    width: 1.65rem;
-    height: 1.5rem;
-    background: var(--panel);
-    border: 2px solid var(--outline);
-    border-radius: 2px;
-    cursor: pointer;
-}
-.profile__bar button[aria-expanded='false']::after {
-    content: '';
-    position: absolute;
-    width: 3px;
-    height: 14px;
-    background: var(--label);
-}
-.profile:has([aria-expanded='false']) {
-    width: 14rem;
-}
-.profile:has([aria-expanded='false']) .profile__bar {
-    border-bottom: none;
-}
-.profile__body {
-    padding: clamp(1.4rem, 2.8vw, 2.15rem);
-}
-.profile__intro {
-    gap: 1.25rem;
-}
-.portrait {
-    flex: none;
-    width: 23%;
-    border: 2px solid var(--outline);
-    padding: 3px;
-    background: var(--panel);
-    box-shadow: 2px 2px 0 var(--outline);
-}
-.portrait img {
-    width: 100%;
-    aspect-ratio: 1;
-    height: auto;
-}
-.profile h1 {
-    font: 500 clamp(2rem, 3.3vw, 2.625rem)/1.13 var(--pixel);
-}
-.profile h1 strong {
-    color: var(--season-dark);
-    font-weight: inherit;
+    gap: 0.65rem;
 }
 .profile__job {
-    font: 1.23rem/1.3 var(--pixel);
-    gap: 0.7rem;
-    margin-top: 0.4rem;
+    min-height: 2.75rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+}
+.profile__job:lang(en) {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.76rem;
+}
+.profile__job::before {
+    content: '';
+    width: 2.5rem;
+    height: 1px;
+    background: var(--scene-line);
+}
+.profile__job[aria-expanded='false'] svg {
+    transform: rotate(180deg);
+}
+.profile h1 {
+    font: 400 clamp(3.7rem, 6.1vw, 5.65rem)/1.15 var(--font-serif);
+    letter-spacing: -0.033em;
+    margin: 0.6rem 0 1.2rem;
+}
+.profile h1 a {
+    font-style: italic;
+}
+.profile h1 a:hover {
+    text-underline-offset: 0.09em;
+    text-decoration-thickness: 1px;
 }
 .profile__copy {
-    margin: 1.5rem 0 1.65rem;
+    max-width: 23em;
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
     line-height: 1.95;
-    font-size: 1.04rem;
+    letter-spacing: 0.035em;
     text-wrap: pretty;
 }
-.profile__copy:where(:lang(en)) {
-    font-size: 0.9375rem;
+.profile__copy:lang(en) {
+    max-width: 26em;
+    letter-spacing: normal;
     line-height: 1.7;
 }
 .profile__links {
+    margin-top: 2.1rem;
     gap: 1rem;
 }
-.pixel-link {
-    display: inline-flex;
-    justify-content: center;
-    gap: 0.62rem;
-    min-height: 3rem;
-    padding: 0.5rem 1rem;
-    border-width: 2px;
-    border-radius: 3px;
-    font: 1.19rem/1.4 var(--pixel);
-    box-shadow: 2px 3px var(--outline);
-    transition: transform 120ms;
-}
 .profile__links a {
-    flex: 1;
-}
-.pixel-link--primary {
-    color: var(--sky-ink);
-    background: var(--season-accent);
-}
-.pixel-link--primary .pixel-icon {
-    color: var(--outline);
-}
-.pixel-link:hover {
-    transform: translateY(-2px);
+    min-height: 3.05rem;
+    justify-content: center;
+    padding: 0.6rem 1.5rem;
+    border-radius: 2rem;
+    border: 1px solid var(--scene-line);
+    background: color-mix(in srgb, var(--scene-shade) 20%, transparent);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    font-size: 0.96rem;
     text-decoration: none;
 }
-.pixel-link:active {
-    transform: translate(2px, 3px);
-    box-shadow: none;
+.profile__links a:first-child,
+.profile__links a:hover {
+    color: var(--scene-shade);
+    background: var(--scene-ink);
+    text-shadow: none;
 }
-.season-home :focus-visible,
-.journal :focus-visible {
-    outline: 3px solid var(--season-dark);
-    outline-offset: 3px;
+.profile__links a:first-child:hover {
+    background: var(--sunlight);
+    border-color: var(--sunlight);
 }
 .scenic-tools {
     position: absolute;
-    inset: auto 0 clamp(1.5rem, 5svh, 3rem);
+    inset: auto 0 clamp(1.5rem, 4.5svh, 3rem);
     justify-content: space-between;
-    gap: 1rem;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+}
+.scenic-tools button,
+.to-journal {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+}
+.scenic-tools svg {
+    filter: drop-shadow(var(--scene-shadow));
 }
 .season-picker {
-    padding: 4px;
-    gap: 3px;
-}
-.season-picker button {
-    justify-content: center;
-    gap: 0.42rem;
-    min-width: 4.8rem;
-    height: 2.65rem;
-    cursor: pointer;
-    font: 1.25rem/1 var(--pixel);
-    border: 2px solid transparent;
-}
-.season-picker:where(:lang(en)) button {
-    padding-inline: 0.45rem;
-    font-size: 1.08rem;
-}
-@media (max-width: 68rem) {
-    .season-picker:where(:lang(en)) button {
-        flex-direction: column;
-        gap: 0.15rem;
-        height: 3.25rem;
-        font-size: 0.95rem;
-    }
-}
-.season-picker button:hover,
-.profile__bar button:hover {
-    background-color: var(--season-soft);
-}
-.season-picker button[aria-pressed='true'] {
-    background: var(--season-soft);
-    border-color: var(--outline);
-}
-.display-tools {
-    gap: 0.9rem;
-}
-.display-tools button {
-    width: 3.15rem;
-    height: 3.15rem;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-}
-.display-tools button:hover {
-    background: var(--season-soft);
-}
-.display-tools span {
-    line-height: 1;
-}
-.to-journal {
-    display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--sky-ink);
-    filter: drop-shadow(2px 2px 0 var(--outline));
+    gap: clamp(0.8rem, 2.2vw, 2.4rem);
 }
-.to-journal:hover {
-    transform: translate(-50%, 4px);
+.season-picker button {
+    position: relative;
+    padding: 0 0.3rem;
+    gap: 0.5rem;
+    font-size: 1rem;
 }
-.season-home:not([data-ready]) :is(.display-tools, .season-picker, .profile__bar button, .wind-chime),
+.season-picker button:lang(en) {
+    font-size: 0.94rem;
+}
+.season-picker button[aria-busy='true'] {
+    cursor: progress;
+    opacity: 0.6;
+}
+.season-picker button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    box-shadow: var(--scene-shadow);
+}
+.season-picker button[aria-pressed='true'],
+.scenic-tools button:hover,
+.to-journal:hover,
+.profile__job:hover {
+    color: var(--sunlight);
+    text-decoration: none;
+}
+.season-home :focus-visible {
+    outline: 2px solid var(--scene-ink);
+    outline-offset: 4px;
+}
+.season-home:not([data-ready]) :is(.display-tools, .season-picker, .profile__job svg, .wind-chime),
 body:not(:has([data-season='summer'])) .wind-chime,
-.display-tools button span:last-child,
-body:has([data-still]) [data-motion] span:first-child,
-[data-viewing] [data-view] span:first-child {
+.display-tools button > span:last-child,
+body:has([data-still]) [data-motion] > span:first-child,
+[data-viewing] [data-view] > span:first-child {
     display: none;
 }
-body:has([data-still]) [data-motion] span:last-child,
-[data-viewing] [data-view] span:last-child {
-    display: block;
+body:has([data-still]) [data-motion] > span:last-child,
+[data-viewing] [data-view] > span:last-child {
+    display: flex;
 }
 html:has([data-viewing]) {
     overflow: hidden;
@@ -240,9 +235,8 @@ html:has([data-viewing]) {
     padding: 0.58rem 1rem;
     pointer-events: none;
     text-align: center;
-    color: var(--sky-ink);
-    background: color-mix(in srgb, var(--nav-shade) 92%, transparent);
-    box-shadow: 3px 3px var(--surface-shadow);
+    background: color-mix(in srgb, var(--scene-shade) 76%, transparent);
+    border-radius: 1.5rem;
     font-size: 0.94rem;
     width: max-content;
 }
@@ -259,14 +253,12 @@ body:has([data-viewing]) :is(.site-nav, .profile, .season-picker, .to-journal, [
     right: 16%;
 }
 [data-viewing] [data-view] {
-    opacity: 0.65;
+    background: color-mix(in srgb, var(--scene-shade) 55%, transparent);
+    border-radius: 50%;
     position: fixed;
     right: var(--gutter);
     bottom: 2rem;
     z-index: 3;
-}
-[data-viewing] [data-view]:is(:hover, :focus) {
-    opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
     .display-tools [data-motion] {
@@ -276,166 +268,171 @@ body:has([data-viewing]) :is(.site-nav, .profile, .season-picker, .to-journal, [
 @media (max-width: 56rem) {
     .season-home {
         align-items: end;
-        padding-top: 12rem;
+        padding: 12rem 0 8rem;
+    }
+    .scenic-tools .to-journal span,
+    .display-tools [data-view] span span {
+        display: none;
+    }
+}
+@media (max-width: 56rem) and (orientation: portrait) {
+    body:has(.season-home:not([data-viewing])) .landscape::after {
+        background:
+            linear-gradient(
+                to bottom,
+                color-mix(in srgb, var(--scene-shade) 85%, transparent),
+                color-mix(in srgb, var(--scene-shade) 52%, transparent) var(--nav-height),
+                transparent calc(var(--nav-height) + 5rem)
+            ),
+            linear-gradient(
+                to top,
+                color-mix(in srgb, var(--scene-shade) 85%, transparent),
+                color-mix(in srgb, var(--scene-shade) 65%, transparent) 32%,
+                transparent 63%
+            ),
+            var(--veil);
+    }
+}
+@media (max-width: 40rem) {
+    body:has(.season-home) .site-nav__identity {
+        font-size: 1.35rem;
+    }
+    body:has(.season-home) .site-nav__links:lang(en) {
+        font-size: clamp(0.72rem, 3.55vw, 0.92rem);
+    }
+    .season-home {
+        padding: 25svh 0 7rem;
     }
     .profile {
-        width: min(100%, 26rem);
+        padding-inline: 0.6rem;
     }
     .profile h1 {
-        font-size: 2.375rem;
+        margin: 0.2rem 0 1rem;
+        font-size: clamp(2.35rem, 11.5vw, 3.7rem);
+    }
+    .profile__copy,
+    .profile__copy:lang(en) {
+        font-size: 0.956rem;
+        letter-spacing: 0.01em;
+        line-height: 1.75;
+    }
+    .profile__job {
+        font-size: 0.85rem;
+    }
+    .profile__links {
+        margin-top: 1.45rem;
+        gap: 0.8rem;
+    }
+    .profile__links a {
+        min-height: 2.75rem;
+        padding-inline: 1.2rem;
+        font-size: 0.91rem;
+    }
+    .scenic-tools {
+        bottom: 1.45rem;
+        gap: 0.25rem;
     }
     .to-journal {
         display: none;
     }
-}
-@media (max-width: 40rem) {
-    .season-home {
-        padding: clamp(6rem, 20svh, 17rem) 0 6.5rem;
-    }
-    .profile {
-        width: 100%;
-    }
-    .profile__bar {
-        padding: 0.35rem 0.6rem 0.35rem 0.8rem;
-    }
-    .profile__body {
-        padding: clamp(1rem, 5vw, 1.5rem);
-    }
-    .profile__intro {
-        gap: 0.9rem;
-    }
-    .profile h1 {
-        font-size: clamp(1.6rem, 8.3vw, 2.5rem);
-    }
-    .profile__job {
-        font-size: 1.07rem;
-    }
-    .profile__job:lang(en) {
-        font-size: clamp(0.9rem, 4.4vw, 1.07rem);
-        gap: 0.4rem;
-    }
-    .profile__copy {
-        margin: 1rem 0 1.2rem;
-        font-size: 0.96rem;
-        line-height: 1.75;
-    }
-    .profile__copy:where(:lang(en)) {
-        font-size: 0.875rem;
-        line-height: 1.7;
-    }
-    .profile__links {
-        gap: 0.72rem;
-    }
-    .pixel-link {
-        font-size: 1.06rem;
-        gap: 0.45rem;
-        padding: 0.4rem;
-        min-height: 2.8rem;
-    }
-    .scenic-tools {
-        gap: 0.4rem;
-        bottom: 1.6rem;
-    }
     .season-picker {
-        gap: 1px;
-        flex: 1;
-        padding: 3px;
+        position: static;
+        transform: none;
+        justify-content: space-between;
+        flex: 0 1 16rem;
+        gap: 0.15rem;
     }
     .season-picker button {
-        min-width: 0;
-        flex: 1;
-        gap: 0.2rem;
-        height: 2.5rem;
-        font-size: 1rem;
+        flex-direction: column;
+        font-size: 0.8rem;
+        gap: 0.15rem;
+        padding: 0.35rem 0;
     }
-    .season-picker svg {
-        width: 1.18rem;
-    }
-    .season-picker:where(:lang(en)) button {
-        padding-inline: 0;
-        height: 2.8rem;
-        font-size: clamp(0.75rem, 3vw, 0.92rem);
+    .season-picker button:lang(en) {
+        font-size: clamp(0.7rem, 3.2vw, 0.85rem);
+        min-width: clamp(2.75rem, 13vw, 4rem);
     }
     .display-tools {
-        gap: 0.4rem;
-    }
-    .display-tools button {
-        width: 2.8rem;
-        height: 3rem;
-    }
-    .pixel-frame {
-        border-width: 2px;
-        box-shadow: 3px 4px 0 var(--surface-shadow);
-    }
-}
-@media (max-width: 23rem) {
-    .season-home .wind-chime {
-        width: 2.5rem;
-    }
-    .season-picker button {
-        font-size: 0;
         gap: 0;
     }
-    .pixel-link {
-        font-size: 0.95rem;
-    }
 }
-.season-picker button[aria-busy='true'] {
-    cursor: progress;
-    background: var(--bg-muted);
+@media (max-height: 40rem) and (orientation: portrait) {
+    .season-home {
+        padding: 10svh 0 6rem;
+    }
+    .profile__links {
+        margin-top: 1rem;
+    }
+    .scenic-tools {
+        bottom: 1rem;
+    }
 }
 @media (max-height: 40rem) and (orientation: landscape) {
     .season-home {
         align-items: center;
-        padding: 1rem 0;
-        min-height: calc(100svh - var(--nav-height) - 1px);
-    }
-    .profile {
-        width: min(60%, 24rem);
-    }
-    .profile__body {
-        padding: 0.9rem;
-    }
-    .profile__intro {
-        gap: 0.75rem;
+        padding: 1rem 0 4.25rem;
     }
     .profile h1 {
-        font-size: clamp(1.4rem, 4vw, 2rem);
+        font-size: clamp(2rem, 5vw, 3.2rem);
+        margin: 0 0 0.6rem;
     }
-    .profile__job {
-        font-size: 1rem;
-    }
-    .portrait {
-        width: 18%;
-    }
-    .profile__copy {
-        margin: 0.8rem 0;
+    .profile__copy,
+    .profile__copy:lang(en) {
         font-size: 0.9rem;
         line-height: 1.55;
     }
-    .pixel-link {
-        font-size: 1rem;
-        padding: 0.25rem 0.5rem;
+    .profile__links {
+        margin-top: 1rem;
+    }
+    .profile__links a {
         min-height: 2.5rem;
     }
     .scenic-tools {
-        left: auto;
-        align-items: end;
-        flex-direction: column-reverse;
-        gap: 0.5rem;
-        bottom: 1rem;
+        bottom: 0.6rem;
     }
-    .season-picker button {
-        flex-direction: column;
-        font-size: 0;
-        gap: 0;
-        min-width: 2.5rem;
+}
+/* Reading content below the scenery keeps the site's paper and pixel accents. */
+.pixel-frame,
+.pixel-link {
+    border: 3px solid var(--outline);
+    color: var(--label);
+    background: color-mix(in srgb, var(--panel) 96%, transparent);
+    box-shadow:
+        inset 0 0 0 2px var(--panel-shine),
+        4px 5px 0 var(--surface-shadow);
+    border-radius: 6px;
+}
+.pixel-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.62rem;
+    min-height: 3rem;
+    padding: 0.5rem 1rem;
+    border-width: 2px;
+    border-radius: 3px;
+    font: 1.19rem/1.4 var(--pixel);
+    box-shadow: 2px 3px var(--outline);
+    transition: transform 120ms;
+}
+.pixel-link:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+.pixel-link:active {
+    transform: translate(2px, 3px);
+    box-shadow: none;
+}
+.journal :focus-visible {
+    outline: 3px solid var(--season-dark);
+    outline-offset: 3px;
+}
+@media (max-width: 40rem) {
+    .pixel-frame {
+        border-width: 2px;
+        box-shadow: 3px 4px 0 var(--surface-shadow);
     }
-    .season-home .wind-chime {
-        width: 2.85rem;
-    }
-    .display-tools button {
-        width: 2.5rem;
-        height: 2.5rem;
+    .pixel-link {
+        font-size: 1rem;
     }
 }

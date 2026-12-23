@@ -146,10 +146,13 @@ body {
     width: var(--size);
     height: var(--size);
     background: var(--snow);
+    border-radius: 50%;
+    opacity: 0.86;
     animation: snowfall var(--speed) linear var(--delay) infinite;
 }
-.weather i:nth-child(even) {
-    opacity: 0.72;
+.landscape:not([data-season='summer']) i:nth-child(3n) {
+    opacity: 0.55;
+    filter: blur(1.2px);
 }
 .landscape:not([data-season='winter']) i:nth-child(n + 25) {
     display: none;
@@ -157,17 +160,16 @@ body {
 .landscape[data-season='spring'] i,
 .landscape[data-season='autumn'] i {
     animation-name: flutter;
-    width: calc(2.4 * var(--size));
-    height: calc(2.4 * var(--size));
-    background: var(--petal);
-    box-shadow: inset -3px 3px var(--petal-light);
-    clip-path: polygon(0 18%, 27% 18%, 27% 0, 60% 0, 60% 19%, 82% 19%, 82% 50%, 100% 50%, 100% 88%, 50% 88%, 50% 72%, 22% 72%, 22% 56%, 0 56%);
+    width: calc(1.5 * var(--size));
+    height: calc(2.25 * var(--size));
+    background: linear-gradient(125deg, var(--petal-light), var(--petal));
+    border-radius: 70% 35% 75% 15%;
 }
 .landscape[data-season='autumn'] i {
-    width: calc(3.5 * var(--size));
-    height: calc(3.5 * var(--size));
-    background: var(--maple);
-    box-shadow: inset 0 8px var(--maple-light);
+    width: calc(3 * var(--size));
+    height: calc(3 * var(--size));
+    border-radius: 0;
+    background: linear-gradient(148deg, var(--maple-light), var(--maple) 67%);
     clip-path: polygon(
         50% 0,
         63% 36%,
@@ -189,12 +191,12 @@ body {
     );
 }
 .landscape[data-season='summer'] i {
-    left: calc(24% + var(--x) * 0.51);
+    left: calc(43% + var(--x) * 0.26);
     top: 52%;
-    width: calc(2.2 * var(--size));
-    height: calc(2.2 * var(--size));
-    clip-path: polygon(37% 0, 63% 0, 63% 37%, 100% 37%, 100% 63%, 63% 63%, 63% 100%, 37% 100%, 37% 63%, 0 63%, 0 37%, 37% 37%);
-    animation: glint calc(var(--speed) * 0.28) steps(6) var(--delay) infinite;
+    width: calc(1.8 * var(--size));
+    height: calc(0.48 * var(--size));
+    box-shadow: 0 0 6px 1px var(--snow);
+    animation: glint calc(var(--speed) * 0.28) ease-in-out var(--delay) infinite;
 }
 .landscape[data-season='summer'] i:nth-child(3n) {
     top: 58%;

@@ -1,6 +1,5 @@
 ---
-import ProfileImage from '../ProfileImage.astro';
-import PixelIcon from '../scenery/PixelIcon.astro';
+import SceneIcon from '../scenery/SceneIcon.astro';
 import WindChime from '../scenery/WindChime.astro';
 import { homeCopy, seasons } from '../../data/home-story';
 import { blogPages, projectPages } from '../../data/site-config';
@@ -9,62 +8,60 @@ import '../../styles/season-home.css';
 
 type Props = { lang: Language };
 const { lang } = Astro.props;
-const { profile } = homeCopy[lang];
+const { profile, journal } = homeCopy[lang];
 ---
 
 <div class="season-home">
     <WindChime label={profile.chime} />
-    <section class="profile pixel-frame" aria-labelledby="home-title">
-        <div class="profile__bar">
-            <span><PixelIcon name="terminal" size={19} /> about_me.txt</span>
-            <button
-                type="button"
-                data-collapse
-                data-expand={profile.expand}
-                aria-label={profile.collapse}
-                aria-expanded="true"
-                aria-controls="profile-body"
-                title={profile.collapse}
-            >
-                <PixelIcon name="minus" size={15} />
-            </button>
-        </div>
-        <div class="profile__body" id="profile-body">
-            <div class="profile__intro">
-                <a href="/about/" class="portrait" aria-label={profile.about}><ProfileImage size={96} {lang} /></a>
-                <div>
-                    <h1 id="home-title">Hi, I'm <strong>misaka</strong><span>.</span></h1>
-                    <p class="profile__job">{profile.role} <PixelIcon name="heart" size={17} /></p>
-                </div>
-            </div>
+    <section class="profile" aria-labelledby="home-title">
+        <button
+            class="profile__job"
+            type="button"
+            data-collapse
+            data-expand={profile.expand}
+            aria-label={profile.collapse}
+            aria-describedby="profile-role"
+            aria-expanded="true"
+            aria-controls="profile-body"
+            title={profile.collapse}
+        >
+            <span id="profile-role">{profile.role}</span>
+            <SceneIcon name="toggle" size={15} />
+        </button>
+        <div id="profile-body">
+            <h1 id="home-title">Hi, I’m <a href="/about/" title={profile.about}>misaka</a>.</h1>
             <p class="profile__copy">{profile.intro}</p>
             <div class="profile__links">
-                <a href={blogPages[lang].href} class="pixel-link pixel-link--primary"><PixelIcon name="book" size={21} />{profile.read}</a>
-                <a href={projectPages[lang].href} class="pixel-link"><PixelIcon name="folder" size={22} />{profile.projects}</a>
+                <a href={blogPages[lang].href}><SceneIcon name="book" size={18} />{profile.read}</a>
+                <a href={projectPages[lang].href}>{profile.projects}<SceneIcon name="arrow" size={18} /></a>
             </div>
         </div>
     </section>
     <div class="scenic-tools">
-        <div class="season-picker pixel-frame" role="group" aria-label={profile.chooseSeason}>
+        <a href="#journal" class="to-journal" aria-label={profile.scroll}>
+            <SceneIcon name="down" />
+            <span>{journal.latest}</span>
+        </a>
+        <div class="season-picker" role="group" aria-label={profile.chooseSeason}>
             {
                 seasons.map((key) => {
                     const { label, scene } = profile[key];
                     return (
                         <button data-pick={key} type="button" aria-label={`${label} · ${scene}`} title={scene} aria-pressed={key === 'summer'}>
-                            <PixelIcon name={key} size={24} />
-                            {label}
+                            <SceneIcon name={key} />
+                            <span>{label}</span>
                         </button>
                     );
                 })
             }
         </div>
-        <a href="#journal" class="to-journal" aria-label={profile.scroll}><PixelIcon name="chevron" size={24} /></a>
         <div class="display-tools">
-            <button type="button" class="pixel-frame" data-motion data-play={profile.play} aria-label={profile.pause} title={profile.pause}>
-                <span><PixelIcon name="pause" size={16} /></span><span><PixelIcon name="play" size={16} /></span>
+            <button type="button" data-motion data-play={profile.play} aria-label={profile.pause} title={profile.pause}>
+                <span><SceneIcon name="pause" /></span><span><SceneIcon name="play" /></span>
             </button>
-            <button type="button" class="pixel-frame" data-view data-back={profile.back} aria-label={profile.view} title={profile.view}>
-                <span><PixelIcon name="expand" size={20} /></span><span><PixelIcon name="restore" size={20} /></span>
+            <button type="button" data-view data-back={profile.back} aria-label={profile.view} title={profile.view}>
+                <span><SceneIcon name="expand" /><span>{profile.view}</span></span>
+                <span><SceneIcon name="restore" /></span>
             </button>
         </div>
     </div>

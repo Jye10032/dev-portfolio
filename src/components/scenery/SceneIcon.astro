@@ -1,0 +1,32 @@
+---
+const paths = {
+    spring: 'M12 7C6 0 3 11 8 12C0 14 8 23 12 16C16 23 24 14 16 12C21 11 18 0 12 7ZM12 11v2m-1-1h2',
+    summer: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.3 2.3M17.7 17.7 20 20M4 20l2.3-2.3M17.7 6.3 20 4',
+    autumn: 'M5 18C0 7 14 8 20 3c1 9-2 19-13 16M3 22c3-5 7-8 12-11',
+    winter: 'M12 1v22M9 3l3 3 3-3M9 21l3-3 3 3M2.5 6.5l19 11M2.5 10l4.3-1L6 5M18 19l-.8-4 4.3-1M2.5 17.5l19-11M2.5 14l4.3 1L6 19M18 5l-.8 4 4.3 1',
+    book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    arrow: 'M3 12h18m-7-7 7 7-7 7',
+    down: 'M12 2v20m-7-7 7 7 7-7',
+    toggle: 'm6 15 6-6 6 6',
+    pause: 'M8 5v14m8-14v14',
+    play: 'M6 4v16l13-8Z',
+    expand: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
+    restore: 'M3 9h6V3m6 0v6h6M3 15h6v6m12-6h-6v6'
+};
+type Props = { name: keyof typeof paths; size?: number };
+const { name, size = 20 } = Astro.props;
+---
+
+<svg
+    aria-hidden="true"
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width={name === 'pause' ? 3 : 1.65}
+    stroke-linecap="round"
+    stroke-linejoin="round"
+>
+    <path d={paths[name]}></path>
+</svg>

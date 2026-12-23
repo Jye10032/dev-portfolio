@@ -4,45 +4,77 @@ const { label } = Astro.props;
 ---
 
 <button class="wind-chime" type="button" data-chime title={label} aria-label={label}>
-    <svg aria-hidden="true" viewBox="0 0 40 118" shape-rendering="crispEdges">
-        <path fill="var(--cord)" d="M19 0h2v34h-2zM16 32h8v5h-8z"></path>
-        <path fill="var(--red)" d="M18 32h4v4h-4z"></path>
-        <!-- Stepped rim, glass reflections and the goldfish painted inside. -->
-        <path fill="var(--glass)" stroke="var(--edge)" stroke-width="1.4" d="M15 36h10v2h4v2h3v3h2v4h2v11h-2v4H6v-4H4V47h2v-4h2v-3h3v-2h4z"></path>
-        <path fill="var(--aqua)" d="M6 51h3v6h3v2h15v-2h4v-4h4v5h-2v3H7v-3H6zM27 40h3v3h-3zM30 43h2v4h-2z"></path>
-        <path fill="var(--gleam)" d="M9 45h2v-3h3v-2h4v2h-3v3h-3v4H9zM7 51h2v3H7zM25 39h2v2h-2zM32 48h2v6h-2zM9 60h19v1H9z"></path>
-        <path fill="var(--red)" d="M13 53h3v-2h4v-3h4v2h-2v2h2v2h2v-3h4v2h-2v3h2v2h-4v-2h-6v2h-3v-2h-4z"></path>
-        <path fill="var(--cord)" d="M15 53h1v1h-1zM18 62h4v4h-4z"></path>
+    <svg aria-hidden="true" viewBox="0 0 100 300" fill="none">
+        <defs>
+            <radialGradient id="bell-glass" cx="50%" cy="40%" r="58%">
+                <stop stop-color="var(--shine)" stop-opacity="0.04"></stop>
+                <stop offset=".66" stop-color="var(--shine)" stop-opacity=".18"></stop>
+                <stop offset=".87" stop-color="var(--water)" stop-opacity=".5"></stop>
+                <stop offset="1" stop-color="var(--shine)" stop-opacity=".8"></stop>
+            </radialGradient>
+            <linearGradient id="bell-paper" x2="1" y2="0">
+                <stop stop-color="var(--paper)"></stop>
+                <stop offset=".7" stop-color="var(--shine)"></stop>
+                <stop offset="1" stop-color="var(--paper)"></stop>
+            </linearGradient>
+        </defs>
+        <path d="M50 0v153" stroke="var(--cord)" stroke-width="2"></path>
+        <path d="M50 54v105" stroke="var(--red)" stroke-width="1.5"></path>
+        <circle cx="50" cy="54" r="5" fill="var(--red)"></circle>
+        <path d="M11 120C-4 94 10 57 50 57s54 37 39 63Q50 132 11 120Z" fill="url(#bell-glass)" stroke="var(--shine)" stroke-opacity=".86" stroke-width="1.6"
+        ></path>
+        <ellipse cx="50" cy="119" rx="39" ry="6.5" stroke="var(--shine)" stroke-width="1.5"></ellipse>
+        <path d="M15 90q4-17 22-22M14 99v2M84 85q5 9 2 18" stroke="var(--shine)" stroke-width="4" stroke-linecap="round" opacity=".9"></path>
+        <path d="M34 90C40 80 50 84 54 92Q65 97 71 83Q78 92 66 98Q75 96 79 108C65 109 60 98 54 98Q47 104 36 100Q29 97 34 90Z" fill="var(--red)"></path>
+        <path d="M41 99q3 8 11 7l-5-7M44 87q3-7 12-6l-5 10" fill="var(--fin)"></path>
+        <circle cx="38" cy="92" r="1.6" fill="var(--cord)"></circle>
+        <g stroke="var(--shine)" stroke-width="1.5">
+            <circle cx="26" cy="86" r="2.7"></circle>
+            <circle cx="31" cy="78" r="1.5"></circle>
+        </g>
         <g class="strip">
-            <path fill="var(--cord)" d="M19 65h2v14h-2z"></path>
-            <path fill="var(--paper)" stroke="var(--edge)" stroke-width="1" d="M15 76h10v39H15z"></path>
-            <path fill="var(--aqua)" d="M16 77h8v3h-8zM16 106h8v8h-8zM16 104h3v2h-3zM22 100h2v6h-2z"></path>
-            <path
-                fill="var(--edge)"
-                d="M19 78h2v2h-2zM17 85h6v1h-2v2h2v5h-6v-5h2v-2h-2zM18 89v1h4v-1zM18 91v1h4v-1zM18 94h5v1h-2v2h2v1h-3v-1h-3v-1h2v-1h-1z"
-                fill-rule="evenodd"></path>
+            <path d="M32 151h36l-2 134-37 2Z" fill="url(#bell-paper)" opacity=".96"></path>
+            <path d="M50 145v12" stroke="var(--cord)" stroke-width="1.8"></path>
+            <circle cx="50" cy="157" r="2.2" fill="var(--red)"></circle>
+            <text x="49" y="195" font-size="26" fill="var(--ink)" text-anchor="middle">夏</text>
+            <path d="M30 251q10-11 20-1t16-2v37l-37 2Z" fill="var(--water)" opacity=".43"></path>
+            <path d="M30 270q8-7 18 0t18-3v18l-37 2Z" fill="var(--water)" opacity=".65"></path>
+            <path d="M31 259q7-9 16-2t19-1" stroke="var(--shine)" stroke-width="2"></path>
+            <path d="M52 207h7v8h-7Z" stroke="var(--red)" stroke-width="2"></path>
         </g>
     </svg>
 </button>
 <style>
     .wind-chime {
-        --cord: #34253e;
-        --edge: #154880;
-        --glass: #d0faffac;
-        --aqua: #5fcbe5;
-        --gleam: #fffef0;
-        --red: #fa4831;
-        --paper: #fffee9;
+        --cord: #4c2719;
+        --ink: #1c425b;
+        --water: #2e9cc0;
+        --shine: #fffef8;
+        --paper: #efe8ce;
+        --fin: #ff963f;
+        --red: #e63c1a;
     }
     .wind-chime {
         position: absolute;
         top: 0;
-        right: clamp(2rem, 8vw, 8rem);
-        width: clamp(3.75rem, 9.5svh, 7.4rem);
+        right: 12%;
+        width: clamp(3.75rem, 8.8svh, 6.8rem);
         z-index: 1;
         cursor: pointer;
         padding: 0;
         transform-origin: 50% top;
+        font-family: var(--font-serif);
+        filter: drop-shadow(0 2px 4px var(--surface-shadow));
+    }
+    .wind-chime::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        height: 1.25rem;
+        width: 1.5px;
+        background: linear-gradient(transparent, var(--cord));
+        pointer-events: none;
     }
     .wind-chime svg {
         display: block;
@@ -50,7 +82,7 @@ const { label } = Astro.props;
         transform-origin: 50% top;
     }
     .strip {
-        transform-origin: 20px 65px;
+        transform-origin: 50px 145px;
     }
     .wind-chime:focus-visible {
         outline: 2px dashed var(--sky-ink);
@@ -58,7 +90,7 @@ const { label } = Astro.props;
     }
     @media (prefers-reduced-motion: no-preference) {
         .wind-chime svg {
-            animation: sway 5.6s ease-in-out infinite alternate;
+            animation: sway 4.8s ease-in-out infinite alternate;
         }
         .strip {
             animation: rustle 3.2s ease-in-out infinite alternate;
@@ -70,27 +102,27 @@ const { label } = Astro.props;
     }
     @keyframes sway {
         from {
-            transform: rotate(-5deg);
+            transform: rotate(-2deg);
         }
         to {
-            transform: rotate(7deg);
+            transform: rotate(4deg);
         }
     }
     @keyframes rustle {
         0% {
-            transform: rotate(-12deg);
+            transform: rotate(-8deg);
         }
         45% {
-            transform: rotate(6deg);
+            transform: rotate(4deg);
         }
         100% {
-            transform: rotate(20deg);
+            transform: rotate(14deg);
         }
     }
-    @media (max-width: 40rem) {
+    @media (max-width: 40rem), (max-height: 32rem) {
         .wind-chime {
-            right: 10%;
-            width: clamp(3rem, 7.5svh, 4.7rem);
+            right: 9%;
+            width: clamp(2.8rem, 6.6svh, 3.8rem);
         }
     }
 </style>
