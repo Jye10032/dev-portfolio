@@ -28,7 +28,7 @@ const { wide = false, lang = 'zh-CN', alternate, ...head } = Astro.props;
         <ClientRouter />
         {
             siteConfig.umami?.websiteId && (
-                <script is:inline defer src={siteConfig.umami.scriptUrl ?? 'https://cloud.umami.is/script.js'} data-website-id={siteConfig.umami.websiteId} />
+                <script is:inline defer src={siteConfig.umami.scriptUrl ?? 'https://cloud.umami.is/script.js'} data-website-id={siteConfig.umami.websiteId} data-domains="misaka.design" />
             )
         }
         <slot name="head" />

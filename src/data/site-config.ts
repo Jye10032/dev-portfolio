@@ -1,3 +1,4 @@
+import { websiteId } from './umami-site';
 import avatar from '../assets/images/avatar-misaka-pixel.webp';
 import type { SiteConfig } from '../types';
 import { portfolioLabels } from './portfolio';
@@ -108,9 +109,8 @@ const siteConfig: SiteConfig = {
         }
     ],
     umami: {
-        websiteId: 'f4bacde3-1afc-45e7-84c3-1a3a6ea8361c',
-        scriptUrl: 'https://cloud.umami.is/script.js',
-        shareId: '9iiz26oQSHf4SGZS'
+        websiteId,
+        scriptUrl: 'https://cloud.umami.is/script.js'
     },
     postsPerPage: 8,
     projectsPerPage: 8

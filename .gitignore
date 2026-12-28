@@ -28,3 +28,8 @@ pnpm-debug.log*
 
 # Local agent settings (skills under .claude/skills/ are tracked on purpose)
 .claude/settings.local.json
+
+# Workers local development and secrets
+.wrangler/
+.dev.vars*
+.env.*.local

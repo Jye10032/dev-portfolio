@@ -1,0 +1,16 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/*/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+https://misaka-blog.736891807.workers.dev/*
+  X-Robots-Tag: noindex

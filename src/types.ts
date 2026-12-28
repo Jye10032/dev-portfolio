@@ -40,7 +40,6 @@ export type HomeProofItem = {
 export type UmamiAnalytics = {
     websiteId: string;
     scriptUrl?: string;
-    shareId?: string;
 };
 
 export type SiteConfig = {

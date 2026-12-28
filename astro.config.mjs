@@ -1,7 +1,6 @@
 // @ts-check
 import mdx from '@astrojs/mdx';
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import siteConfig from './src/data/site-config';
@@ -10,9 +9,21 @@ import siteConfig from './src/data/site-config';
 export default defineConfig({
   site: siteConfig.website,
   trailingSlash: 'always',
-  adapter: netlify(),
+  output: 'static',
   vite: {
     plugins: [tailwindcss()]
   },
-  integrations: [mdx(), sitemap()]
+  integrations: [
+    mdx(), sitemap(),
+    {
+      name: 'visitor-stats-dev',
+      hooks: {
+        'astro:config:setup': ({ command, injectRoute }) => {
+          if (command === 'dev') {
+            injectRoute({ pattern: '/api/visitors', entrypoint: './worker/dev-api.ts' });
+          }
+        }
+      }
+    }
+  ]
 });
