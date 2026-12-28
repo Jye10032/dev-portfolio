@@ -1,0 +1,46 @@
+name: Publish blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: misaka-blog-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Jye10032/dev-portfolio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      TZ: UTC
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build static pages and run tests
+        run: npm run check
+      - name: Publish to misaka-blog
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.MISAKA_BLOG_DEPLOY_TOKEN }}
+        run: ./node_modules/.bin/wrangler deploy --name misaka-blog --message "GitHub main ${GITHUB_SHA}"
+      - name: Verify production pages, links and analytics
+        run: |
+          for delay in 0 10 25; do
+            sleep "$delay"
+            if node ops/cloudflare/verify.mjs; then exit 0; fi
+          done
+          exit 1
