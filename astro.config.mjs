@@ -16,11 +16,12 @@ export default defineConfig({
   integrations: [
     mdx(), sitemap(),
     {
-      name: 'visitor-stats-dev',
+      name: 'worker-api-dev',
       hooks: {
         'astro:config:setup': ({ command, injectRoute }) => {
           if (command === 'dev') {
             injectRoute({ pattern: '/api/visitors', entrypoint: './worker/dev-api.ts' });
+            injectRoute({ pattern: '/api/annotations', entrypoint: './worker/dev-annotations.ts' });
           }
         }
       }

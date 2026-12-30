@@ -1,0 +1,244 @@
+---
+import PixelIcon from './scenery/PixelIcon.astro';
+import { maxMessage, maxName } from '../utils/annotations';
+
+type Props = { href: string; isEnglish: boolean };
+const { href, isEnglish: en } = Astro.props;
+const title = en ? 'Annotations' : '读者批注';
+const write = en ? 'Leave a public note…' : '写一条公开留言…';
+const name = en ? 'Name (optional)' : '昵称（选填）';
+const token = en ? 'Admin token' : '站主管理密钥';
+---
+
+<post-annotations data-post={href}>
+    <button class="annotate-selection" type="button" hidden>
+        <PixelIcon name="notes" size={18} />
+        {en ? 'Annotate' : '写批注'}
+    </button>
+    <dialog aria-label={title}></dialog>
+    <section class="annotations-panel" aria-label={title}>
+        <header>
+            <PixelIcon name="notes" size={23} />
+            <h2>{title}</h2>
+            <span data-count></span>
+            <button class="manage" type="button" aria-expanded="false" aria-controls="note-admin">{en ? 'Manage' : '管理'}</button>
+            <button class="close-notes" type="button" aria-label={en ? 'Close notes' : '关闭批注'}><PixelIcon name="close" size={14} /></button>
+        </header>
+        <div id="note-admin" hidden>
+            <input type="password" aria-label={token} placeholder={token} autocomplete="off" />
+            <p>{en ? 'Enter your token, then delete a note.' : '输入管理密钥后，点击对应批注下的删除。'}</p>
+        </div>
+        <p class="annotations-tip">{en ? 'Select text to comment on a passage.' : '选中一段正文，就能为它写批注。'}</p>
+        <form>
+            <div class="draft-quote" hidden>
+                <blockquote></blockquote>
+                <button type="button" aria-label={en ? 'Remove quote' : '取消引用'}><PixelIcon name="close" size={12} /></button>
+            </div>
+            <textarea aria-label={write} placeholder={write} rows="2" required maxlength={maxMessage}></textarea>
+            <div class="note-actions" hidden>
+                <input type="text" maxlength={maxName} autocomplete="nickname" placeholder={name} aria-label={name} />
+                <div>
+                    <span data-length></span>
+                    <button type="submit" disabled>{en ? 'Post publicly' : '公开发布'}</button>
+                </div>
+            </div>
+        </form>
+        <p class="note-status" role="status"></p>
+        <ol></ol>
+        <button class="load-notes" type="button" hidden></button>
+        <template>
+            <li>
+                <div><bdi></bdi><time></time></div>
+                <button type="button" class="quote-link" hidden></button>
+                <p dir="auto"></p>
+                <button type="button" class="delete-note">{en ? 'Delete' : '删除'}</button>
+            </li>
+        </template>
+    </section>
+</post-annotations>
+
+<script>
+    import '../scripts/post-annotations';
+</script>
+
+<style is:global>
+    post-annotations:not(:defined),
+    post-annotations [hidden],
+    post-annotations .close-notes,
+    post-annotations:has(#note-admin[hidden]) .delete-note {
+        display: none;
+    }
+
+    post-annotations {
+        display: block;
+        min-width: 0;
+        color: var(--label);
+        font: 0.875rem/1.6 var(--font-sans);
+        overflow-wrap: anywhere;
+    }
+
+    .annotations-panel > header,
+    .annotations-panel li > div,
+    .note-actions > div,
+    .draft-quote {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .annotations-panel h2 {
+        font: 500 1.125rem/1.3 var(--pixel);
+    }
+    post-annotations [data-count] {
+        font: 1.25rem/1 var(--pixel-tally);
+        color: var(--season-dark);
+    }
+    .annotations-panel .manage,
+    .annotations-panel time,
+    .annotations-panel .draft-quote button,
+    .annotations-panel [type='submit'] {
+        margin-left: auto;
+    }
+    post-annotations button {
+        cursor: pointer;
+    }
+    post-annotations :focus-visible {
+        outline: 2px solid var(--season-dark);
+        outline-offset: 2px;
+    }
+    .annotations-panel :is(.annotations-tip, .manage, .note-actions span, time, #note-admin p, .delete-note) {
+        color: var(--accent-muted);
+        font-size: 0.8125rem;
+    }
+    .annotations-tip,
+    #note-admin {
+        margin: 0.75rem 0;
+    }
+    .annotations-panel :is(input, textarea) {
+        display: block;
+        width: 100%;
+        padding: 0.5rem 0.625rem;
+        border: 1px solid var(--border-main);
+        border-radius: var(--radius-small);
+        background: var(--panel);
+        color: var(--label);
+    }
+    .annotations-panel :is(input, textarea)::placeholder {
+        color: var(--accent-muted);
+    }
+    .annotations-panel textarea {
+        resize: vertical;
+        max-height: 30dvh;
+    }
+    .annotations-panel :is(.note-actions, .note-actions > div, .note-status:not(:empty)) {
+        margin-top: 0.625rem;
+    }
+    .note-actions button,
+    .annotate-selection {
+        border: 2px solid var(--outline);
+        padding: 0.45rem 0.85rem;
+        background: var(--season-soft);
+        color: var(--label);
+        font: 1rem/1.25 var(--pixel);
+        box-shadow: 2px 2px var(--outline);
+    }
+    .note-actions button:disabled {
+        opacity: 0.55;
+        cursor: default;
+    }
+    :is(.note-actions button:enabled, .annotate-selection):hover {
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px var(--outline);
+    }
+    .annotations-panel li {
+        padding-block: 1rem;
+        border-bottom: 1px dashed var(--border-main);
+    }
+    .annotations-panel bdi {
+        font-weight: 600;
+    }
+    .annotations-panel time {
+        flex-shrink: 0;
+        font-size: 0.75rem;
+    }
+    .annotations-panel li p {
+        margin-top: 0.375rem;
+        white-space: pre-wrap;
+    }
+    .annotations-panel :is(.quote-link, .draft-quote) {
+        width: 100%;
+        margin-block: 0.5rem;
+        padding: 0.375rem 0.5rem;
+        text-align: left;
+        background: color-mix(in srgb, var(--season-soft) 45%, transparent);
+        color: var(--season-dark);
+        font-size: 0.8125rem;
+    }
+    .annotations-panel :is(.quote-link, blockquote):not([hidden]) {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .annotations-panel .quote-link:disabled {
+        background: var(--bg-muted);
+        color: var(--accent-muted);
+        cursor: default;
+    }
+    .annotations-panel :is(.load-notes, .note-status) {
+        color: var(--season-dark);
+        font-size: 0.8125rem;
+    }
+    .annotations-panel .load-notes {
+        padding-block: 0.75rem;
+    }
+    .annotations-panel :is(.manage, .load-notes, .delete-note, .quote-link:enabled):hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+    .annotate-selection:not([hidden]) {
+        display: flex;
+        position: fixed;
+        z-index: 20;
+        gap: 0.4rem;
+        align-items: center;
+        min-height: 2.75rem;
+    }
+    .post-content ::highlight(post-notes) {
+        text-decoration: underline var(--season-dark) dotted;
+    }
+    .post-content ::highlight(current-note) {
+        background: var(--season-soft);
+        color: var(--label);
+    }
+
+    @media (max-width: 63.999rem) {
+        post-annotations dialog {
+            position: fixed;
+            inset: auto 0 0;
+            margin-inline: auto;
+            max-width: 32rem;
+            width: 100%;
+            max-height: 75dvh;
+            padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+            background: var(--bg-main);
+            color: var(--label);
+            border-top: 2px solid var(--outline);
+            overscroll-behavior: contain;
+        }
+        post-annotations dialog::backdrop {
+            background: color-mix(in srgb, var(--nav-shade) 45%, transparent);
+        }
+        post-annotations .close-notes {
+            display: grid;
+            place-items: center;
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+        .annotations-panel :is(input, textarea) {
+            font-size: 1rem;
+        }
+        .annotations-panel :is(.manage, .delete-note) {
+            min-height: 2.5rem;
+        }
+    }
+</style>

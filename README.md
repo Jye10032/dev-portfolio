@@ -1,6 +1,6 @@
 # dev-portfolio
 
-[misaka.design](https://misaka.design) 的源码。Astro 5 + Tailwind 4，部署在 Netlify。
+[misaka.design](https://misaka.design) 的源码。Astro 5 + Tailwind 4，部署在 Cloudflare Workers。
 
 一个按 skill 组织内容模块的博客：每个模块自带内容目录、schema、路由和一份告诉 AI agent
 「怎么往里写内容」的规范。
@@ -35,6 +35,16 @@ npm test
 中文「写作」先到 `/blog/selected/`，分组与阅读顺序由 `src/data/blog-selection.ts` 中的公开 slug 决定。`/blog/`、主题页和 RSS 继续收录所有已发布的中文文章。合并旧笔记时，新专题与原文互相链接，保留原文地址和发布时间。
 
 英文目录 `/en/blog/` 只列完整英文稿。两种语言各用一个文件，共用 `translationKey`。英文稿设 `lang: en` 和 `publicSlug: <中文公开 slug>`，生成 `/en/blog/<slug>/`。系列文章两版保持相同的 `series.id` 和 `series.order`。配对后首页、精选和正文会自动链接译文，可以删掉 `src/data/home-story.ts` 中对应的英文预览。
+
+### 读者批注
+
+文章和札记的右侧可以直接留言，也可以选中正文后点「写批注」。手机上点「批注」打开面板。读者无需登录，昵称选填，提交后立即公开。点击批注里的引文可回到原文。中文和英文按各自的公开 URL 分开保存。
+
+线上由 `/api/annotations/` 读写 SQLite 类型的 Durable Object。`wrangler.jsonc` 已声明绑定和迁移，随 Worker 部署。留言最多 500 字符，选文取前 240 字符，Worker 对同一 IP 的提交限制为每分钟 5 次。昵称未经身份验证。
+
+首次上线时，用 `npx wrangler secret put ANNOTATION_ADMIN_TOKEN` 为 Worker 设置独立的随机密钥（例如用 `openssl rand -hex 32` 生成并保存在密码管理器中），再按[发布流程](ops/cloudflare/README.md)推送到 `main`。要删除留言，在文章的「管理」中输入密钥，点击对应批注下的「删除」并确认。未设置密钥时，删除接口保持关闭。请勿把密钥提交到仓库。
+
+本地使用 `.node-version` 指定的 Node.js，在已忽略的 `.dev.vars` 中可单独设置 `ANNOTATION_ADMIN_TOKEN`。开发服务器将批注保存在 `.wrangler/astro-annotations.sqlite`，`npm run preview` 使用 Wrangler 本地存储并可测试限流。两者与线上数据相互独立。
 
 ### 作品集 · Lab 与 Sparks
 
